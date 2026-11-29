@@ -66,14 +66,20 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        // Only appears when organizationName is empty, so this never doubles
-        // up with an org name already shown by displayLabel.
+        // The org name when displayLabel does not show it already, else the
+        // Organization/Personal tag; see ClaudeAccounts.organizationTag.
         PlasmaComponents3.Label {
+            id: organizationTagLabel
             readonly property string tag: ClaudeAccounts.organizationTag(card.account)
             visible: tag !== ""
             text: tag
             opacity: 0.5
             font: Kirigami.Theme.smallFont
+            // An org name can be long: the tag takes the room the account
+            // label leaves and elides, instead of pushing the label off the card.
+            Layout.fillWidth: true
+            Layout.maximumWidth: organizationTagLabel.implicitWidth
+            elide: Text.ElideRight
         }
 
         PlasmaComponents3.Label {
