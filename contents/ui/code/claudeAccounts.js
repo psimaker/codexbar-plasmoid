@@ -516,12 +516,19 @@ function canActivate(account) {
     return SWITCHABLE_STATUSES.indexOf(account.usageStatus) >= 0
 }
 
-// Only adds a tag when organizationName is empty and isOrganization was
-// reported: an org account whose name is unresolvable still shouldn't read as
-// personal, and claude-swap's own displays use exactly this org-name-or-
-// "personal" tag once the name is missing (see its _get_display_tag).
+// The tag beside the label. claude-swap's own displays tag an account with
+// its organization name, else "personal" (see its _get_display_tag).
+// displayLabel already carries the name for an email that several slots
+// share, so the name is the tag only when the label does not show it. Without
+// a name, a reported isOrganization picks the tag: an org account whose name
+// is unresolvable still shouldn't read as personal.
 function organizationTag(account) {
-    if (!account || account.organizationName || account.isOrganization === null)
+    if (!account)
+        return ""
+    if (account.organizationName)
+        return account.displayLabel.indexOf(" · " + account.organizationName) >= 0
+            ? "" : account.organizationName
+    if (account.isOrganization === null)
         return ""
     return account.isOrganization ? "Organization" : "Personal"
 }

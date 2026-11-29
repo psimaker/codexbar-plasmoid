@@ -1,8 +1,9 @@
 #!/bin/sh
 # Stand-in for a schema-v1 Claude account adapter in the Plasma smoke test.
 # `--list --json` prints a read-only adapter's account list: aliases for a
-# shared email, a window left out, and a rate-limited account that only has
-# last-known usage. Reset and capture times are relative to now.
+# shared email, a window left out, a rate-limited account that only has
+# last-known usage, and an organization name too long for its tag. Reset and
+# capture times are relative to now.
 case "$*" in
     "--list --json")
         ;;
@@ -19,6 +20,6 @@ cat <<JSON
  {"number":2,"email":"me@example.com","alias":"Work","active":false,"usageStatus":"unavailable","usage":null,
   "lastGoodUsage":{"fiveHour":{"pct":100,"resetsAt":"$(at 5400)"},"sevenDay":{"pct":71,"resetsAt":"$(at 345600)"}},
   "lastGoodFetchedAt":"$(at -1800)"},
- {"number":3,"email":"other@example.com","active":false,"usageStatus":"token_expired","usage":null}
+ {"number":3,"email":"other@example.com","organizationName":"Example Holdings International Corporation","active":false,"usageStatus":"token_expired","usage":null}
 ]}
 JSON

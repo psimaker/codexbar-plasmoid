@@ -32,9 +32,9 @@ function row(fields) {
     return Object.assign({ active: false, usageStatus: "ok" }, fields)
 }
 
-// A read-only adapter, as claude-rotate-codexbar writes it since 2026-11-27:
-// supportsAccountSwitching false, aliases for a shared email, a window left
-// out when it has no data, and a rate-limited account served from last-good.
+// A read-only adapter: supportsAccountSwitching false, aliases for a shared
+// email, a window left out when it has no data, and a rate-limited account
+// served from last-good.
 {
     const parsed = list({
         schemaVersion: 1,
@@ -116,6 +116,27 @@ assert.deepEqual(labels([row({ number: 1, email: "shared@example.com", organizat
                          row({ number: 3, email: "", alias: "Empty slot" }),
                          row({ number: 5 })]),
     ["Work", "shared@example.com · Acme", "Empty slot", "Account 5"])
+
+// the tag shows an organization name the label does not carry, else the
+// Organization/Personal tag from isOrganization
+{
+    const tagged = accounts({ schemaVersion: 1, activeAccountNumber: null, accounts: [
+        row({ number: 1, email: "work@example.com", organizationName: "Sendbird", isOrganization: true }),
+        row({ number: 2, email: "me@example.com", isOrganization: false }),
+        row({ number: 3, email: "org@example.com", isOrganization: true }),
+        row({ number: 4, email: "shared@example.com", organizationName: "Acme" }),
+        row({ number: 5, email: "shared@example.com", organizationName: "Acme", alias: "Side" }),
+        row({ number: 6, email: "plain@example.com" })
+    ] })
+    assert.deepEqual(plain(tagged.map(a => [a.displayLabel, lib.organizationTag(a)])), [
+        ["work@example.com", "Sendbird"],
+        ["me@example.com", "Personal"],
+        ["org@example.com", "Organization"],
+        ["shared@example.com · Acme", ""],
+        ["Side", "Acme"],
+        ["plain@example.com", ""]
+    ])
+}
 
 // a JSON null window is read as absent instead of rejecting every account
 // (CodexBar rejects it); so is a null resetsAt and a null usage object
