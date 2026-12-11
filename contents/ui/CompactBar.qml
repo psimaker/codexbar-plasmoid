@@ -100,9 +100,9 @@ MouseArea {
     // lower than the value it shows.
     function warnsFor(pid) {
         if (pid !== "__merged__")
-            return plasmoidRoot.staleReason(pid) !== ""
+            return plasmoidRoot.staleReason(pid) !== null
         for (var i = 0; i < mergedProviders.length; i++) {
-            if (plasmoidRoot.staleReason(mergedProviders[i]) !== "")
+            if (plasmoidRoot.staleReason(mergedProviders[i]) !== null)
                 return true
         }
         return false
@@ -370,9 +370,12 @@ MouseArea {
                     readonly property string balance: compactRoot.balanceFor(providerItem.providerId, pick)
                     // Time until the same window resets, like upstream's
                     // "Percent + reset" menu bar layout.
+                    readonly property var countdownState: Catalog.panelCountdownState(
+                        pick, plasmoidRoot.nowMs)
                     readonly property string countdown: balance === ""
                         && compactRoot.showCountdownFor(providerItem.providerId)
-                        ? Catalog.panelCountdown(pick, plasmoidRoot.nowMs) : ""
+                        && countdownState.kind === "duration"
+                        ? plasmoidRoot.compactDurationText(countdownState.seconds) : ""
                     // Logo modes label real providers only; do not present
                     // their empty fallback as a merged percentage value.
                     visible: compactRoot.showPercentFor(providerItem.providerId)

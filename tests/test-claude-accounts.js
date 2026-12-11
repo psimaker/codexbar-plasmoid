@@ -16,6 +16,46 @@ vm.runInContext(source, lib, { filename: "claudeAccounts.js" })
 // objects cross the vm boundary with a foreign prototype; compare plain copies
 function plain(value) { return JSON.parse(JSON.stringify(value)) }
 
+function labelText(data) {
+    if (!data) return ""
+    let label = ""
+    if (data.kind === "account")
+        label = `Account ${data.number}`
+    else if (data.kind === "sharedOrganization")
+        label = `${data.email} · ${data.organization}`
+    else if (data.kind === "sharedAccount")
+        label = `${data.email} · Account ${data.number}`
+    else
+        label = data.text
+    return data.accountSuffix ? `${label} · Account ${data.accountSuffix}` : label
+}
+
+function statusText(state) {
+    const messages = {
+        none: "",
+        noUsageWindows: "No usage windows reported.",
+        tokenExpiredAdapter: "Token expired. Refresh it with the account adapter.",
+        tokenExpiredSwitch: "Token expired. Switch to this account to refresh it.",
+        foreignCredentialAdapter: "The stored credential belongs to another account. Repair it with the account adapter.",
+        foreignCredentialSwitch: "The stored credential belongs to another account. Switch to this account to repair it.",
+        reloginRequired: "The stored login is no longer valid. Re-login with the adapter to restore this account.",
+        apiKey: "API-key account; subscription usage is unavailable.",
+        keychainUnavailable: "The adapter could not read this account's Keychain entry.",
+        noCredentials: "No stored credentials for this account slot.",
+        unavailable: "Usage fetch failed.",
+    }
+    return state.kind === "unrecognized"
+        ? `Unrecognized Claude account adapter status: ${state.status}`
+        : messages[state.kind]
+}
+
+function organizationTagText(state) {
+    if (state.kind === "none") return ""
+    if (state.kind === "organization") return "Organization"
+    if (state.kind === "personal") return "Personal"
+    return state.text
+}
+
 const now = Date.parse("2026-11-27T12:00:00Z")
 
 function list(payload) {
@@ -54,7 +94,7 @@ function row(fields) {
     assert.equal(parsed.ok, true, parsed.error)
     assert.equal(parsed.value.supportsAccountSwitching, false)
     const [first, second, third] = parsed.value.accounts
-    assert.deepEqual(plain(parsed.value.accounts.map(a => a.displayLabel)), ["个人", "Fintutor", "other@example.com"])
+    assert.deepEqual(plain(parsed.value.accounts.map(a => labelText(a.displayLabelData))), ["个人", "Fintutor", "other@example.com"])
 
     // the missing fiveHour window is just absent
     assert.equal(first.fiveHour, null)
@@ -66,11 +106,11 @@ function row(fields) {
     assert.equal(second.fiveHour.usedPercent, 100)
     assert.equal(second.sevenDay.usedPercent, 71)
     assert.equal(second.usageMeasuredAt, Date.parse("2026-11-27T11:30:00Z"))
-    assert.equal(lib.statusError(second), "Usage fetch failed.")
+    assert.equal(statusText(lib.statusState(second)), "Usage fetch failed.")
 
     // no account offers a switch, and the hints do not point to one
     assert.equal(parsed.value.accounts.some(a => lib.canActivate(a)), false)
-    assert.equal(lib.statusError(third), "Token expired. Refresh it with the account adapter.")
+    assert.equal(statusText(lib.statusState(third)), "Token expired. Refresh it with the account adapter.")
 }
 
 // supportsAccountSwitching: absent means true; anything but a boolean is
@@ -82,7 +122,7 @@ function row(fields) {
     })
     assert.equal(parsed.value.supportsAccountSwitching, true)
     assert.equal(lib.canActivate(parsed.value.accounts[1]), true)
-    assert.equal(lib.statusError(parsed.value.accounts[1]), "Token expired. Switch to this account to refresh it.")
+    assert.equal(statusText(lib.statusState(parsed.value.accounts[1])), "Token expired. Switch to this account to refresh it.")
     for (const value of [null, 0, 1, "false", [], {}]) {
         const bad = list({ schemaVersion: 1, activeAccountNumber: null, supportsAccountSwitching: value, accounts: [] })
         assert.equal(bad.ok, false, JSON.stringify(value))
@@ -92,7 +132,8 @@ function row(fields) {
 
 // display labels follow CodexBar's ClaudeSwapAccountProjection
 function labels(rows) {
-    return plain(accounts({ schemaVersion: 1, activeAccountNumber: null, accounts: rows }).map(a => a.displayLabel))
+    return plain(accounts({ schemaVersion: 1, activeAccountNumber: null, accounts: rows })
+        .map(a => labelText(a.displayLabelData)))
 }
 // a unique email stays the email even with an organization name
 assert.deepEqual(labels([row({ number: 1, email: "work@example.com", organizationName: "Sendbird" }),
@@ -128,7 +169,10 @@ assert.deepEqual(labels([row({ number: 1, email: "shared@example.com", organizat
         row({ number: 5, email: "shared@example.com", organizationName: "Acme", alias: "Side" }),
         row({ number: 6, email: "plain@example.com" })
     ] })
-    assert.deepEqual(plain(tagged.map(a => [a.displayLabel, lib.organizationTag(a)])), [
+    assert.deepEqual(plain(tagged.map(a => [
+        labelText(a.displayLabelData),
+        organizationTagText(lib.organizationTagState(a))
+    ])), [
         ["work@example.com", "Sendbird"],
         ["me@example.com", "Personal"],
         ["org@example.com", "Organization"],
@@ -152,7 +196,7 @@ assert.deepEqual(labels([row({ number: 1, email: "shared@example.com", organizat
     assert.equal(a.sevenDay.usedPercent, 12)
     assert.equal(a.sevenDay.resetsAt, null)
     assert.equal(b.fiveHour, null)
-    assert.equal(lib.statusError(b), "No usage windows reported.")
+    assert.equal(statusText(lib.statusState(b)), "No usage windows reported.")
 }
 
 // unknown fields anywhere are ignored

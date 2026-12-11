@@ -16,7 +16,7 @@ ColumnLayout {
     required property var account
 
     readonly property color brandColor: Catalog.meta("claude").color
-    readonly property string accountError: ClaudeAccounts.statusError(account)
+    readonly property var accountStatus: ClaudeAccounts.statusState(account)
     readonly property bool switching: plasmoidRoot.claudeSwitchInFlight
                                       && plasmoidRoot.claudeSwitchingSlot === account.number
     // The adapter serves last-known windows once a live fetch fails. They are
@@ -42,9 +42,9 @@ ColumnLayout {
         if (!hasUsage)
             return out
         if (account.fiveHour)
-            out.push({ title: "Session", win: account.fiveHour, minutes: 300 })
+            out.push({ title: i18nc("rate window", "Session"), win: account.fiveHour, minutes: 300 })
         if (account.sevenDay)
-            out.push({ title: "Weekly", win: account.sevenDay, minutes: 10080 })
+            out.push({ title: i18nc("rate window", "Weekly"), win: account.sevenDay, minutes: 10080 })
         if (account.scoped) {
             for (var i = 0; i < account.scoped.length; i++) {
                 var scoped = account.scoped[i]
@@ -66,11 +66,12 @@ ColumnLayout {
 
         Item { Layout.fillWidth: true }
 
-        // The org name when displayLabel does not show it already, else the
-        // Organization/Personal tag; see ClaudeAccounts.organizationTag.
+        // The org name when the account label does not show it already, else
+        // the Organization/Personal tag; see ClaudeAccounts.organizationTagState.
         PlasmaComponents3.Label {
             id: organizationTagLabel
-            readonly property string tag: ClaudeAccounts.organizationTag(card.account)
+            readonly property string tag: card.plasmoidRoot.claudeOrganizationTagText(
+                ClaudeAccounts.organizationTagState(card.account))
             visible: tag !== ""
             text: tag
             opacity: 0.5
@@ -83,7 +84,9 @@ ColumnLayout {
         }
 
         PlasmaComponents3.Label {
-            text: card.account ? card.account.displayLabel : ""
+            text: card.account
+                ? card.plasmoidRoot.claudeAccountLabel(card.account.displayLabelData)
+                : ""
             opacity: 0.65
             font: Kirigami.Theme.smallFont
             Layout.maximumWidth: parent.width * 0.62
@@ -103,8 +106,8 @@ ColumnLayout {
                     : card.plasmoidRoot.claudeAccountData.fetchedAt
                 if (!measuredAt)
                     return ""
-                var updated = Catalog.updatedText(new Date(measuredAt).toISOString(),
-                                                  card.plasmoidRoot.nowMs)
+                var updated = card.plasmoidRoot.updatedText(
+                    new Date(measuredAt).toISOString())
                 if (card.lastKnownUsage)
                     return updated + i18n(" · last known")
                 return card.plasmoidRoot.isClaudeAccountStale(card.account)
@@ -144,8 +147,8 @@ ColumnLayout {
 
     PlasmaComponents3.Label {
         Layout.fillWidth: true
-        visible: card.accountError !== ""
-        text: card.accountError
+        visible: text !== ""
+        text: card.plasmoidRoot.claudeStatusText(card.accountStatus)
         color: card.account && card.account.usageStatus === "api_key"
                ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor
         opacity: 0.85
@@ -202,7 +205,7 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }
 
                 PlasmaComponents3.Label {
-                    text: Catalog.resetText(section.modelData.win, card.plasmoidRoot.nowMs)
+                    text: card.plasmoidRoot.resetText(section.modelData.win)
                     opacity: 0.6
                     font: Kirigami.Theme.smallFont
                 }
@@ -218,11 +221,13 @@ ColumnLayout {
                 text: {
                     if (card.lastKnownUsage)
                         return ""
-                    var reported = ClaudeAccounts.paceText(section.modelData.win)
-                    return reported !== "" ? reported
-                                           : Catalog.paceLine(null, section.modelData.win,
-                                                              section.modelData.minutes,
-                                                              card.plasmoidRoot.nowMs, "claude")
+                    var reported = ClaudeAccounts.paceState(section.modelData.win)
+                    return reported.kind !== "none"
+                        ? card.plasmoidRoot.paceText(reported)
+                        : card.plasmoidRoot.paceText(
+                            Catalog.paceState(null, section.modelData.win,
+                                section.modelData.minutes,
+                                card.plasmoidRoot.nowMs, "claude"))
                 }
                 opacity: 0.55
                 font: Kirigami.Theme.smallFont
@@ -271,7 +276,7 @@ ColumnLayout {
             }
 
             PlasmaComponents3.Label {
-                text: Catalog.resetText(spendSection.spend, card.plasmoidRoot.nowMs)
+                text: card.plasmoidRoot.resetText(spendSection.spend)
                 opacity: 0.6
                 font: Kirigami.Theme.smallFont
             }

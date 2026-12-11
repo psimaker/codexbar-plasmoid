@@ -250,10 +250,8 @@ function normalizedEmail(email) {
     return email.trim().toLowerCase()
 }
 
-// Labels as CodexBar's ClaudeSwapAccountProjection.displayLabel words them:
-// the alias, else the email; an email that several slots share gets
-// " · organizationName" or " · Account N", and " · Account N" again when that
-// still collides. A slot without email is "Account N".
+// Display-label data as CodexBar's ClaudeSwapAccountProjection.displayLabel
+// words it. QML turns these semantic parts into localized text.
 function assignDisplayLabels(accounts) {
     var emailCounts = {}
     for (var i = 0; i < accounts.length; i++) {
@@ -267,27 +265,42 @@ function assignDisplayLabels(accounts) {
     }
     var candidates = accounts.map(function (account) {
         if (account.alias !== "")
-            return account.alias
+            return { text: account.alias, data: { kind: "alias", text: account.alias } }
         if (account.email === "")
-            return "Account " + account.number
+            return {
+                text: "Account " + account.number,
+                data: { kind: "account", number: account.number }
+            }
         if (!sharesEmail(account))
-            return account.email
-        return account.email + " · "
-            + (account.organizationName !== "" ? account.organizationName : "Account " + account.number)
+            return { text: account.email, data: { kind: "email", text: account.email } }
+        if (account.organizationName !== "")
+            return {
+                text: account.email + " · " + account.organizationName,
+                data: {
+                    kind: "sharedOrganization",
+                    email: account.email,
+                    organization: account.organizationName
+                }
+            }
+        return {
+            text: account.email + " · Account " + account.number,
+            data: { kind: "sharedAccount", email: account.email, number: account.number }
+        }
     })
     var collisions = {}
     for (var j = 0; j < accounts.length; j++) {
         if (accounts[j].alias === "" && sharesEmail(accounts[j])) {
-            var label = candidates[j].toLowerCase()
+            var label = candidates[j].text.toLowerCase()
             collisions[label] = (collisions[label] || 0) + 1
         }
     }
     for (var k = 0; k < accounts.length; k++) {
         var account = accounts[k]
-        account.displayLabel = account.alias === "" && sharesEmail(account)
-                && collisions[candidates[k].toLowerCase()] > 1
-            ? candidates[k] + " · Account " + account.number
-            : candidates[k]
+        var data = JSON.parse(JSON.stringify(candidates[k].data))
+        if (account.alias === "" && sharesEmail(account)
+                && collisions[candidates[k].text.toLowerCase()] > 1)
+            data.accountSuffix = account.number
+        account.displayLabelData = data
     }
 }
 
@@ -376,7 +389,7 @@ function parseList(text, nowMs) {
             organizationName: organizationName,
             isOrganization: isOrganization,
             alias: alias,
-            displayLabel: "", // assignDisplayLabels, once every row is known
+            displayLabelData: null, // assignDisplayLabels, once every row is known
             active: row.active,
             switchingSupported: supportsAccountSwitching,
             // Additive schema-v1 flag, emitted only for slots the user held
@@ -486,18 +499,24 @@ function parseSwitch(text, requestedSlot) {
     }
 }
 
-// The adapter's pace verdict, phrased in the vocabulary the CLI-backed cards
-// already use. There is no exhaustion estimate here on purpose; see parsePace.
-function paceText(win) {
+// The adapter's pace verdict. There is no exhaustion estimate here on purpose;
+// see parsePace. QML owns the localized wording.
+function paceState(win) {
     if (!win || typeof win.expectedPct !== "number")
-        return ""
+        return { kind: "none" }
     var delta = win.usedPercent - win.expectedPct
     var magnitude = Math.round(Math.abs(delta))
     if (win.aheadOfPace === true)
-        return magnitude > 0 ? "Pace: " + magnitude + "% in deficit" : "Pace: Ahead of pace"
+        return magnitude > 0
+            ? { kind: "local", left: { kind: "deficit", percent: magnitude }, right: null }
+            : { kind: "local", left: { kind: "aheadOfPace" }, right: null }
     if (magnitude === 0 || Math.abs(delta) <= 2)
-        return "Pace: On pace"
-    return "Pace: " + magnitude + "% " + (delta > 0 ? "in deficit" : "in reserve")
+        return { kind: "local", left: { kind: "onPace" }, right: null }
+    return {
+        kind: "local",
+        left: { kind: delta > 0 ? "deficit" : "reserve", percent: magnitude },
+        right: null
+    }
 }
 
 // Statuses an explicit switch can act on. "unavailable" only means the usage
@@ -516,52 +535,49 @@ function canActivate(account) {
     return SWITCHABLE_STATUSES.indexOf(account.usageStatus) >= 0
 }
 
-// The tag beside the label. claude-swap's own displays tag an account with
-// its organization name, else "personal" (see its _get_display_tag).
-// displayLabel already carries the name for an email that several slots
-// share, so the name is the tag only when the label does not show it. Without
-// a name, a reported isOrganization picks the tag: an org account whose name
-// is unresolvable still shouldn't read as personal.
-function organizationTag(account) {
+// The tag beside the label. QML owns the words "Organization" and "Personal".
+function organizationTagState(account) {
     if (!account)
-        return ""
+        return { kind: "none" }
     if (account.organizationName)
-        return account.displayLabel.indexOf(" · " + account.organizationName) >= 0
-            ? "" : account.organizationName
+        return account.displayLabelData
+                && account.displayLabelData.kind === "sharedOrganization"
+            ? { kind: "none" }
+            : { kind: "external", text: account.organizationName }
     if (account.isOrganization === null)
-        return ""
-    return account.isOrganization ? "Organization" : "Personal"
+        return { kind: "none" }
+    return { kind: account.isOrganization ? "organization" : "personal" }
 }
 
-function statusError(account) {
+function statusState(account) {
     if (!account)
-        return ""
+        return { kind: "none" }
     switch (account.usageStatus) {
     case "ok":
         return account.fiveHour || account.sevenDay || account.spend
             || (account.scoped && account.scoped.length > 0)
-            ? "" : "No usage windows reported."
+            ? { kind: "none" } : { kind: "noUsageWindows" }
     // Without switching support the widget cannot do the repair, so point to
     // the adapter instead of to a switch the card does not offer.
     case "token_expired":
         return account.switchingSupported === false
-            ? "Token expired. Refresh it with the account adapter."
-            : "Token expired. Switch to this account to refresh it."
+            ? { kind: "tokenExpiredAdapter" }
+            : { kind: "tokenExpiredSwitch" }
     case "foreign_credential":
         return account.switchingSupported === false
-            ? "The stored credential belongs to another account. Repair it with the account adapter."
-            : "The stored credential belongs to another account. Switch to this account to repair it."
+            ? { kind: "foreignCredentialAdapter" }
+            : { kind: "foreignCredentialSwitch" }
     case "relogin_required":
-        return "The stored login is no longer valid. Re-login with the adapter to restore this account."
+        return { kind: "reloginRequired" }
     case "api_key":
-        return "API-key account; subscription usage is unavailable."
+        return { kind: "apiKey" }
     case "keychain_unavailable":
-        return "The adapter could not read this account's Keychain entry."
+        return { kind: "keychainUnavailable" }
     case "no_credentials":
-        return "No stored credentials for this account slot."
+        return { kind: "noCredentials" }
     case "unavailable":
-        return "Usage fetch failed."
+        return { kind: "unavailable" }
     default:
-        return "Unrecognized Claude account adapter status: " + account.usageStatus
+        return { kind: "unrecognized", status: account.usageStatus }
     }
 }
