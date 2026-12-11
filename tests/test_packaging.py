@@ -10,6 +10,7 @@ import zipfile
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
 PLUGIN_ID = "com.github.psimaker.codexbar"
+TRANSLATION_DOMAIN = f"plasma_applet_{PLUGIN_ID}"
 VERSION = "0.8.0"
 ARTIFACT_NAME = f"{PLUGIN_ID}-{VERSION}.plasmoid"
 
@@ -23,6 +24,20 @@ class PackagingTests(unittest.TestCase):
             self.repo,
             ignore=shutil.ignore_patterns("dist", "__pycache__", "*.pyc"),
         )
+        self.run_command("git", "add", "-A")
+        if self.run_command(
+            "git", "diff", "--cached", "--quiet", check=False
+        ).returncode != 0:
+            self.run_command(
+                "git",
+                "-c",
+                "user.name=CodexBar Tests",
+                "-c",
+                "user.email=codexbar@example.invalid",
+                "commit",
+                "-m",
+                "test working tree",
+            )
 
     def tearDown(self):
         self.temp_dir.cleanup()
@@ -59,6 +74,7 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(metadata["KPackageStructure"], "Plasma/Applet")
         self.assertEqual(metadata["KPlugin"]["Id"], PLUGIN_ID)
         self.assertEqual(metadata["KPlugin"]["Version"], VERSION)
+        self.assertTrue(metadata["KPlugin"]["Description[ru]"])
         self.assertGreaterEqual(
             tuple(map(int, metadata["X-Plasma-API-Minimum-Version"].split("."))),
             (6, 0),
@@ -69,6 +85,10 @@ class PackagingTests(unittest.TestCase):
             names = archive.namelist()
         self.assertIn("metadata.json", names)
         self.assertIn("contents/ui/main.qml", names)
+        self.assertIn(
+            f"contents/locale/ru/LC_MESSAGES/{TRANSLATION_DOMAIN}.mo",
+            names,
+        )
         self.assertIn("LICENSE", names)
         self.assertTrue(all(name == "metadata.json" or name == "LICENSE"
                             or name.startswith("contents/") for name in names))
@@ -78,6 +98,9 @@ class PackagingTests(unittest.TestCase):
         # A published tag whose metadata version differs from the current one,
         # so the artifact name must follow the packaged ref, not the worktree.
         tag = "v0.3.1"
+        if self.run_command("git", "rev-parse", "--verify", f"{tag}^{{commit}}",
+                            check=False).returncode != 0:
+            self.skipTest(f"{tag} is not available in this checkout")
         self.build(tag)
         tagged_artifact = self.repo / "dist" / f"{PLUGIN_ID}-{tag[1:]}.plasmoid"
         tracked = self.run_command(

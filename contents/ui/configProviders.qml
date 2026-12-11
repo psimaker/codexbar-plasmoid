@@ -323,7 +323,7 @@ KCM.SimpleKCM {
             Layout.fillWidth: true
             Layout.topMargin: Kirigami.Units.smallSpacing
             visible: page.showEnabledOnly && search.text.length > 0
-            text: i18n("Can't find what you're looking for? Only enabled providers are shown. <a href=\"#\">Show all providers</a>")
+            text: xi18n("Can't find what you're looking for? Only enabled providers are shown. <a href=\"#\">Show all providers</a>")
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
             opacity: 0.7

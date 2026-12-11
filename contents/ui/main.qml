@@ -127,6 +127,237 @@ PlasmoidItem {
     property int claudeSwitchingSlot: 0
     property bool componentReady: false
 
+    function compactDurationText(seconds) {
+        if (typeof seconds !== "number" || !isFinite(seconds) || seconds <= 0)
+            return ""
+        var totalMin = Math.max(1, Math.ceil(seconds / 60))
+        var days = Math.floor(totalMin / 1440)
+        var hours = Math.floor((totalMin % 1440) / 60)
+        var minutes = totalMin % 60
+        var dayUnit = i18nc("short duration unit", "d")
+        var hourUnit = i18nc("short duration unit", "h")
+        var minuteUnit = i18nc("short duration unit", "m")
+        if (days > 0)
+            return hours > 0
+                ? i18n("%1%2 %3%4", days, dayUnit, hours, hourUnit)
+                : i18n("%1%2", days, dayUnit)
+        if (hours > 0)
+            return minutes > 0
+                ? i18n("%1%2 %3%4", hours, hourUnit, minutes, minuteUnit)
+                : i18n("%1%2", hours, hourUnit)
+        return i18n("%1%2", minutes, minuteUnit)
+    }
+
+    function resetText(win, detailBacked) {
+        var state = Catalog.resetState(win, nowMs, detailBacked === true)
+        if (state.kind === "now")
+            return i18n("Resets now")
+        if (state.kind === "duration")
+            return i18n("Resets in %1", compactDurationText(state.seconds))
+        if (state.kind === "external")
+            return state.prefixReset ? i18n("Resets %1", state.text) : state.text
+        return ""
+    }
+
+    function updatedStateText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        if (state.kind === "justNow")
+            return i18n("Updated just now")
+        if (state.kind === "minutes")
+            return i18np("Updated %1 minute ago", "Updated %1 minutes ago", state.value)
+        if (state.kind === "hours")
+            return i18np("Updated %1 hour ago", "Updated %1 hours ago", state.value)
+        return i18np("Updated %1 day ago", "Updated %1 days ago", state.value)
+    }
+
+    function updatedText(isoDate) {
+        return updatedStateText(Catalog.updatedState(isoDate, nowMs))
+    }
+
+    function paceLeftText(left) {
+        if (!left)
+            return ""
+        if (left.kind === "onPace")
+            return i18n("On pace")
+        if (left.kind === "aheadOfPace")
+            return i18n("Ahead of pace")
+        if (left.kind === "deficit")
+            return i18n("%1% in deficit", left.percent)
+        return i18n("%1% in reserve", left.percent)
+    }
+
+    function paceRightText(right) {
+        if (!right)
+            return ""
+        if (right.kind === "runsOutNow")
+            return i18n("Runs out now")
+        if (right.kind === "lastsUntilReset")
+            return i18n("Lasts until reset")
+        return i18n("Runs out in %1", compactDurationText(right.seconds))
+    }
+
+    function paceText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        if (state.kind === "external")
+            return i18n("Pace: %1", state.text)
+        var left = paceLeftText(state.left)
+        var right = paceRightText(state.right)
+        return right !== "" ? i18n("Pace: %1 · %2", left, right)
+                            : i18n("Pace: %1", left)
+    }
+
+    function windowLabelText(label) {
+        if (!label)
+            return ""
+        if (typeof label === "string")
+            return label
+        if (label.kind === "session")
+            return i18nc("rate window", "Session")
+        if (label.kind === "weekly")
+            return i18nc("rate window", "Weekly")
+        if (label.kind === "monthly")
+            return i18nc("rate window", "Monthly")
+        if (label.kind === "extra")
+            return i18n("Extra")
+        if (label.kind === "antigravityGemini")
+            return i18n("Gemini Models")
+        if (label.kind === "antigravityClaudeGpt")
+            return i18n("Claude and GPT")
+        if (label.kind === "geminiFiveHour")
+            return i18n("Gemini: 5 hours")
+        if (label.kind === "geminiWeekly")
+            return i18n("Gemini: weekly")
+        if (label.kind === "claudeGptFiveHour")
+            return i18n("Claude/GPT: 5 hours")
+        if (label.kind === "claudeGptWeekly")
+            return i18n("Claude/GPT: weekly")
+        if (label.kind === "fableOnly")
+            return i18n("Fable only")
+        if (label.kind === "limit")
+            return i18n("Limit")
+        if (label.kind === "premium")
+            return i18n("Premium")
+        if (label.kind === "chat")
+            return i18n("Chat")
+        if (label.kind === "sevenDayUsage")
+            return i18n("7-day usage")
+        return label.text || ""
+    }
+
+    function costBalanceLabelText(label) {
+        if (!label)
+            return ""
+        if (label.kind === "extraUsageBalance")
+            return i18n("Extra usage balance")
+        if (label.kind === "extraUsage")
+            return i18n("Extra usage")
+        if (label.kind === "spend")
+            return i18n("Spend")
+        if (label.kind === "balance")
+            return i18n("Balance")
+        return label.text || ""
+    }
+
+    function claudeAccountLabel(data) {
+        if (!data)
+            return ""
+        var label = ""
+        if (data.kind === "account")
+            label = i18n("Account %1", data.number)
+        else if (data.kind === "sharedOrganization")
+            label = i18n("%1 · %2", data.email, data.organization)
+        else if (data.kind === "sharedAccount")
+            label = i18n("%1 · Account %2", data.email, data.number)
+        else
+            label = data.text || ""
+        return data.accountSuffix
+            ? i18n("%1 · Account %2", label, data.accountSuffix)
+            : label
+    }
+
+    function claudeOrganizationTagText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        if (state.kind === "organization")
+            return i18n("Organization")
+        if (state.kind === "personal")
+            return i18n("Personal")
+        return state.text || ""
+    }
+
+    function claudeStatusText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        switch (state.kind) {
+        case "noUsageWindows":
+            return i18n("No usage windows reported.")
+        case "tokenExpiredAdapter":
+            return i18n("Token expired. Refresh it with the account adapter.")
+        case "tokenExpiredSwitch":
+            return i18n("Token expired. Switch to this account to refresh it.")
+        case "foreignCredentialAdapter":
+            return i18n("The stored credential belongs to another account. Repair it with the account adapter.")
+        case "foreignCredentialSwitch":
+            return i18n("The stored credential belongs to another account. Switch to this account to repair it.")
+        case "reloginRequired":
+            return i18n("The stored login is no longer valid. Re-login with the adapter to restore this account.")
+        case "apiKey":
+            return i18n("API-key account; subscription usage is unavailable.")
+        case "keychainUnavailable":
+            return i18n("The adapter could not read this account's Keychain entry.")
+        case "noCredentials":
+            return i18n("No stored credentials for this account slot.")
+        case "unavailable":
+            return i18n("Usage fetch failed.")
+        default:
+            return i18n("Unrecognized Claude account adapter status: %1", state.status)
+        }
+    }
+
+    function serviceStatusText(description, indicator) {
+        var text = typeof description === "string" ? description.trim() : ""
+        switch (text.toLowerCase()) {
+        case "all systems operational":
+            return i18nc("service status", "All Systems Operational")
+        case "operational":
+            return i18nc("service status", "Operational")
+        case "partially degraded service":
+            return i18nc("service status", "Partially Degraded Service")
+        case "degraded performance":
+            return i18nc("service status", "Degraded Performance")
+        case "partial outage":
+            return i18nc("service status", "Partial outage")
+        case "major outage":
+            return i18nc("service status", "Major outage")
+        case "critical issue":
+            return i18nc("service status", "Critical issue")
+        case "maintenance":
+        case "under maintenance":
+        case "service maintenance":
+            return i18nc("service status", "Maintenance")
+        case "scheduled maintenance":
+            return i18nc("service status", "Scheduled Maintenance")
+        case "service disruption":
+            return i18nc("service status", "Service Disruption")
+        case "service information":
+            return i18nc("service status", "Service Information")
+        case "status unknown":
+            return i18nc("service status", "Status unknown")
+        default:
+            return text
+        }
+    }
+
+    function staleReasonText(reason) {
+        if (!reason)
+            return ""
+        if (reason.kind === "external")
+            return reason.text
+        return updatedStateText(reason.state)
+    }
+
     // must fit the full representation (19 grid units wide) before switching
     switchWidth: Kirigami.Units.gridUnit * 19
     switchHeight: Kirigami.Units.gridUnit * 16
@@ -144,17 +375,20 @@ PlasmoidItem {
                 var parts = []
                 var pw = Catalog.windowFor(u, p, 300)
                 var sw = Catalog.windowFor(u, p, 10080)
-                if (Catalog.windowUsageKnown(pw)) parts.push("Session " + (100 - Catalog.normalizedPercent(pw.usedPercent)) + "% left")
-                if (Catalog.windowUsageKnown(sw)) parts.push("Weekly " + (100 - Catalog.normalizedPercent(sw.usedPercent)) + "% left")
-                lines.push(m.name + " — " + (parts.length > 0 ? parts.join(" · ") : "no data"))
+                if (Catalog.windowUsageKnown(pw))
+                    parts.push(i18n("Session: %1% left", 100 - Catalog.normalizedPercent(pw.usedPercent)))
+                if (Catalog.windowUsageKnown(sw))
+                    parts.push(i18n("Weekly: %1% left", 100 - Catalog.normalizedPercent(sw.usedPercent)))
+                lines.push(i18n("%1 - %2", m.name,
+                                parts.length > 0 ? parts.join(i18n(" · ")) : i18n("no data")))
             } else if (d && d.loading) {
-                lines.push(m.name + " — refreshing…")
+                lines.push(i18n("%1 - refreshing…", m.name))
             } else {
-                lines.push(m.name + " — no data")
+                lines.push(i18n("%1 - no data", m.name))
             }
             var reason = staleReason(p)
-            if (reason !== "")
-                lines.push("⚠ " + reason)
+            if (reason)
+                lines.push("⚠ " + staleReasonText(reason))
         }
         return lines.join("\n")
     }
@@ -344,14 +578,14 @@ PlasmoidItem {
 
     function claudeAdapterErrorText(exitCode, parseError) {
         if (exitCode === 124 || exitCode === 137)
-            return "Timed out querying the Claude account adapter."
+            return i18n("Timed out querying the Claude account adapter.")
         if (exitCode === 127)
-            return "Claude account adapter not found — set its executable path in the settings."
+            return i18n("Claude account adapter not found. Set its executable path in the settings.")
         if (parseError && parseError.length > 0)
             return parseError
         if (exitCode === 0)
-            return "The Claude account adapter returned no account data."
-        return "Claude account adapter failed (exit " + exitCode + ")."
+            return i18n("The Claude account adapter returned no account data.")
+        return i18n("Claude account adapter failed (exit %1).", exitCode)
     }
 
     function claudeAccountForSlot(slot) {
@@ -922,7 +1156,7 @@ PlasmoidItem {
             failed: false,
             windows: Catalog.notificationWindows(d.entry.usage, p, d.entry.rateWindowLabels),
             statusLevel: typeof status.indicator === "string" ? status.indicator : "",
-            statusText: typeof status.description === "string" ? status.description : ""
+            statusText: serviceStatusText(status.description, status.indicator)
         }
     }
 
@@ -948,9 +1182,9 @@ PlasmoidItem {
         if (event.kind === "failed")
             return i18n("Refresh failed: %1", event.error)
         if (event.kind === "low")
-            return i18n("%1: %2% left", event.label, event.remaining)
+            return i18n("%1: %2% left", windowLabelText(event.label), event.remaining)
         if (event.kind === "reset")
-            return i18n("%1 was reset: %2% left", event.label, event.remaining)
+            return i18n("%1 was reset: %2% left", windowLabelText(event.label), event.remaining)
         if (event.level === "none")
             return i18n("The service has recovered.")
         return row.statusText !== "" ? row.statusText : i18n("Service status: %1", event.level)
@@ -1013,7 +1247,7 @@ PlasmoidItem {
     }
 
     // Why p's numbers may be out of date (Catalog.staleReason): what the
-    // panel's warning emblem and the tooltip report, "" when nothing.
+    // panel's warning emblem and the tooltip report, null when nothing.
     function staleReason(p) {
         rev
         return Catalog.staleReason(usageData[p], staleAfterMs(), nowMs)

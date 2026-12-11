@@ -1,0 +1,1324 @@
+# Russian translations for plasma_applet_com.github.psimaker.codexbar package.
+# Copyright (C) 2026 THE plasma_applet_com.github.psimaker.codexbar'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the plasma_applet_com.github.psimaker.codexbar package.
+# Automatically generated, 2026.
+# Translators:
+# Artem Baleevskih <catsemaofficial@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: plasma_applet_com.github.psimaker.codexbar 0.8.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 00:14+0300\n"
+"PO-Revision-Date: 2026-12-11 23:32+0300\n"
+"Last-Translator: Artem Baleevskih <catsemaofficial@gmail.com>\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: contents/ui/AboutPage.qml:39
+msgid "Plasma port, v%1 — data via codexbar CLI"
+msgstr "Plasma-порт, v%1 - данные через CodexBar CLI"
+
+#: contents/ui/AboutPage.qml:50
+msgid ""
+"Keeps AI coding-provider limits visible in your panel. A KDE Plasma re-"
+"creation of Peter Steinberger's CodexBar for macOS, driven by the official "
+"CodexBar CLI."
+msgstr ""
+"Показывает лимиты AI-провайдеров на панели. Plasma-версия CodexBar Питера "
+"Штайнбергера для macOS, работающая через официальный CodexBar CLI."
+
+#: contents/ui/AboutPage.qml:64
+msgid "CodexBar CLI: installing…"
+msgstr "CodexBar CLI: установка…"
+
+#: contents/ui/AboutPage.qml:66
+msgid "CodexBar CLI: checking…"
+msgstr "CodexBar CLI: проверка…"
+
+#: contents/ui/AboutPage.qml:69
+msgid "CodexBar CLI: %1 installed, %2 or newer required"
+msgstr "CodexBar CLI: установлен %1, требуется версия %2 или новее"
+
+#: contents/ui/AboutPage.qml:70
+msgid "CodexBar CLI: %1 installed"
+msgstr "CodexBar CLI: установлен %1"
+
+#: contents/ui/AboutPage.qml:72
+msgid "CodexBar CLI: not found"
+msgstr "CodexBar CLI: не найден"
+
+#: contents/ui/AboutPage.qml:73
+msgid "CodexBar CLI: unavailable"
+msgstr "CodexBar CLI: недоступен"
+
+#: contents/ui/AboutPage.qml:97 contents/ui/CliSetupCard.qml:73
+msgid "Installing CodexBar CLI…"
+msgstr "Установка CodexBar CLI…"
+
+#: contents/ui/AboutPage.qml:99
+msgid "Update CodexBar CLI to the latest release"
+msgstr "Обновить CodexBar CLI до последней версии"
+
+#: contents/ui/AboutPage.qml:100 contents/ui/CliSetupCard.qml:75
+msgid "Install CodexBar CLI"
+msgstr "Установить CodexBar CLI"
+
+#: contents/ui/AboutPage.qml:108
+msgid "CodexBar on GitHub"
+msgstr "CodexBar на GitHub"
+
+#: contents/ui/AboutPage.qml:120
+msgid "Back"
+msgstr "Назад"
+
+#: contents/ui/ClaudeAccountCard.qml:45 contents/ui/OverviewPage.qml:99
+#: contents/ui/main.qml:217
+msgctxt "rate window"
+msgid "Session"
+msgstr "Сессия"
+
+#: contents/ui/ClaudeAccountCard.qml:47 contents/ui/OverviewPage.qml:127
+#: contents/ui/main.qml:219
+msgctxt "rate window"
+msgid "Weekly"
+msgstr "Неделя"
+
+#: contents/ui/ClaudeAccountCard.qml:62
+msgid "Claude"
+msgstr "Claude"
+
+#: contents/ui/ClaudeAccountCard.qml:112
+msgid " · last known"
+msgstr " · последние данные"
+
+#: contents/ui/ClaudeAccountCard.qml:114
+msgid " · stale"
+msgstr " · устарело"
+
+#: contents/ui/ClaudeAccountCard.qml:127
+msgid "Not in rotation"
+msgstr "Не участвует в ротации"
+
+#: contents/ui/ClaudeAccountCard.qml:134
+msgid "Active"
+msgstr "Активен"
+
+#: contents/ui/ClaudeAccountCard.qml:142
+msgid "Switching…"
+msgstr "Переключение…"
+
+#: contents/ui/ClaudeAccountCard.qml:142
+msgid "Switch account…"
+msgstr "Переключить аккаунт…"
+
+#: contents/ui/ClaudeAccountCard.qml:167
+msgid "Last known usage — not current"
+msgstr "Последние известные данные - не текущие"
+
+#: contents/ui/ClaudeAccountCard.qml:199 contents/ui/OverviewPage.qml:117
+#: contents/ui/OverviewPage.qml:145 contents/ui/ProviderCard.qml:255
+msgid "% used"
+msgstr "% использовано"
+
+#: contents/ui/ClaudeAccountCard.qml:200 contents/ui/OverviewPage.qml:118
+#: contents/ui/OverviewPage.qml:146 contents/ui/ProviderCard.qml:256
+#: contents/ui/configGeneral.qml:235
+msgid "% left"
+msgstr "% осталось"
+
+#: contents/ui/ClaudeAccountCard.qml:252 contents/ui/main.qml:257
+msgid "Spend"
+msgstr "Расходы"
+
+#: contents/ui/ClaudeAccountCard.qml:268
+msgid "%1 of %2"
+msgstr "%1 из %2"
+
+#: contents/ui/ClaudeAccountsPage.qml:28
+msgid "Refreshing Claude accounts…"
+msgstr "Обновление аккаунтов Claude…"
+
+#: contents/ui/ClaudeAccountsPage.qml:29
+msgid "Loading Claude accounts…"
+msgstr "Загрузка аккаунтов Claude…"
+
+#: contents/ui/ClaudeAccountsPage.qml:38
+msgid "Showing the last successful account update: %1"
+msgstr "Показано последнее успешное обновление аккаунтов: %1"
+
+#: contents/ui/ClaudeAccountsPage.qml:49
+msgid "Account switch failed: %1"
+msgstr "Не удалось переключить аккаунт: %1"
+
+#: contents/ui/ClaudeAccountsPage.qml:60
+msgid "The adapter reported a warning about the last switch:"
+msgstr "Адаптер сообщил предупреждение о последнем переключении:"
+
+#: contents/ui/ClaudeAccountsPage.qml:61
+msgid "The adapter reported warnings about the last switch:"
+msgstr "Адаптер сообщил предупреждения о последнем переключении:"
+
+#: contents/ui/ClaudeAccountsPage.qml:85
+msgid ""
+"The Claude account adapter reported no configured accounts. Showing normal "
+"Claude usage."
+msgstr ""
+"Адаптер аккаунтов Claude не сообщил о настроенных аккаунтах. Показывается "
+"обычная статистика Claude."
+
+#: contents/ui/CliSetupCard.qml:22
+msgid ""
+"CLI not found. Install CodexBar CLI %1 or newer, or configure its executable "
+"path."
+msgstr ""
+"CLI не найден. Установите CodexBar CLI %1 или новее либо укажите путь к "
+"исполняемому файлу."
+
+#: contents/ui/CliSetupCard.qml:24
+msgid "CLI timed out. Check the configured executable and try again."
+msgstr ""
+"CLI не ответил вовремя. Проверьте указанный исполняемый файл и повторите "
+"попытку."
+
+#: contents/ui/CliSetupCard.qml:26
+msgid ""
+"CLI needs to be updated. Version %1 is installed; version %2 or newer is "
+"required."
+msgstr ""
+"CLI требуется обновить. Установлена версия %1, требуется версия %2 или новее."
+
+#: contents/ui/CliSetupCard.qml:28
+msgid ""
+"CLI crashed or is incompatible. Install CodexBar CLI %1 or newer, then try "
+"again."
+msgstr ""
+"CLI завершился с ошибкой или несовместим. Установите CodexBar CLI %1 или "
+"новее и повторите попытку."
+
+#: contents/ui/CliSetupCard.qml:29
+msgid "CLI returned unexpected output. Check the installation and try again."
+msgstr "CLI вернул неожиданный вывод. Проверьте установку и повторите попытку."
+
+#: contents/ui/CliSetupCard.qml:50
+msgid "CodexBar CLI required"
+msgstr "Требуется CodexBar CLI"
+
+#: contents/ui/CliSetupCard.qml:64
+msgid ""
+"To set a custom CLI path, right-click the widget and choose Configure "
+"CodexBar…"
+msgstr ""
+"Чтобы задать другой путь к CLI, щёлкните виджет правой кнопкой и выберите "
+"«Настроить CodexBar…»."
+
+#: contents/ui/CliSetupCard.qml:75
+msgid "Update CodexBar CLI"
+msgstr "Обновить CodexBar CLI"
+
+#: contents/ui/CliSetupCard.qml:85
+msgid ""
+"Downloads the official CodexBar CLI release for this computer into ~/.local/"
+"share/codexbar-cli, verifies its checksum and links ~/.local/bin/codexbar. "
+"No root required."
+msgstr ""
+"Скачивает официальный выпуск CodexBar CLI для этого компьютера в ~/.local/"
+"share/codexbar-cli, проверяет контрольную сумму и создаёт ссылку ~/.local/"
+"bin/codexbar. Права root не нужны."
+
+#: contents/ui/CliSetupCard.qml:104
+msgid "Downloading and verifying the CLI (about 160 MB)…"
+msgstr "Скачивание и проверка CLI (около 160 МБ)…"
+
+#: contents/ui/CliSetupCard.qml:116
+msgid "Installation failed:"
+msgstr "Установка не удалась:"
+
+#: contents/ui/CliSetupCard.qml:125
+msgid "Open installation guide"
+msgstr "Открыть руководство по установке"
+
+#: contents/ui/CliSetupCard.qml:133
+msgid "Open CodexBar CLI documentation"
+msgstr "Открыть документацию CodexBar CLI"
+
+#: contents/ui/CliSetupCard.qml:141
+msgid "Retry"
+msgstr "Повторить"
+
+#: contents/ui/FullView.qml:33 contents/ui/FullView.qml:252
+msgid "Overview"
+msgstr "Обзор"
+
+#: contents/ui/FullView.qml:315 contents/ui/configProviders.qml:177
+msgid "Could not save the provider selection to CodexBar's config.json: %1"
+msgstr "Не удалось сохранить выбор провайдеров в config.json CodexBar: %1"
+
+#: contents/ui/FullView.qml:318
+msgid "Dismiss"
+msgstr "Закрыть"
+
+#: contents/ui/FullView.qml:380 contents/ui/ProviderOverridesDialog.qml:140
+#: contents/ui/configGeneral.qml:40 contents/ui/main.qml:1383
+msgid "Refresh"
+msgstr "Обновить"
+
+#: contents/ui/FullView.qml:390 contents/ui/main.qml:1389
+msgid "Refreshing cost history…"
+msgstr "Обновление истории расходов…"
+
+#: contents/ui/FullView.qml:391 contents/ui/main.qml:1390
+msgid "Refresh cost history"
+msgstr "Обновить историю расходов"
+
+#: contents/ui/FullView.qml:399
+msgid "Usage Dashboard"
+msgstr "Панель использования"
+
+#: contents/ui/FullView.qml:407
+msgid "Status Page"
+msgstr "Страница состояния"
+
+#: contents/ui/FullView.qml:433
+msgid "Settings…"
+msgstr "Настройки…"
+
+#: contents/ui/FullView.qml:439
+msgid "About CodexBar"
+msgstr "О CodexBar"
+
+#: contents/ui/OverviewPage.qml:20
+msgid "No overview data available."
+msgstr "Нет данных для обзора."
+
+#: contents/ui/OverviewPage.qml:82
+msgid "refreshing…"
+msgstr "обновление…"
+
+#: contents/ui/OverviewPage.qml:84 contents/ui/main.qml:383
+msgid "no data"
+msgstr "нет данных"
+
+#: contents/ui/ProviderCard.qml:154
+msgid "Quota"
+msgstr "Квота"
+
+#: contents/ui/ProviderCard.qml:154 contents/ui/ProviderCard.qml:461
+msgid "Cost"
+msgstr "Стоимость"
+
+#: contents/ui/ProviderCard.qml:206
+msgid "Refreshing…"
+msgstr "Обновление…"
+
+#: contents/ui/ProviderCard.qml:316
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: contents/ui/ProviderCard.qml:406
+msgid "Credits"
+msgstr "Кредиты"
+
+#: contents/ui/ProviderCard.qml:414
+msgid "Credits: %1 left"
+msgstr "Кредиты: осталось %1"
+
+#: contents/ui/ProviderCard.qml:423
+msgid "Limit Reset Credits: %1 available"
+msgstr "Кредиты сброса лимита: доступно %1"
+
+#: contents/ui/ProviderCard.qml:437
+msgid "Next reset credit expires in %1"
+msgstr "Следующий кредит сброса истекает через %1"
+
+#: contents/ui/ProviderCard.qml:438
+msgid "Next reset credit expired"
+msgstr "Следующий кредит сброса истёк"
+
+#: contents/ui/ProviderCard.qml:472
+msgid "Today: %1 · %2 tokens"
+msgstr "Сегодня: %1 · токенов: %2"
+
+#: contents/ui/ProviderCard.qml:482
+msgid "Last 30 days: %1 · %2 tokens"
+msgstr "Последние 30 дней: %1 · токенов: %2"
+
+#: contents/ui/ProviderCard.qml:524
+msgid "Account: %1"
+msgstr "Аккаунт: %1"
+
+#: contents/ui/ProviderOverridesDialog.qml:40
+msgid "Provider settings"
+msgstr "Настройки провайдера"
+
+#: contents/ui/ProviderOverridesDialog.qml:41
+msgid "Settings for %1"
+msgstr "Настройки для %1"
+
+#: contents/ui/ProviderOverridesDialog.qml:104 contents/ui/configGeneral.qml:77
+msgid "Provider logos"
+msgstr "Логотипы провайдеров"
+
+#: contents/ui/ProviderOverridesDialog.qml:106 contents/ui/configGeneral.qml:78
+msgid "Provider logos + meters"
+msgstr "Логотипы провайдеров + индикаторы"
+
+#: contents/ui/ProviderOverridesDialog.qml:107 contents/ui/configGeneral.qml:76
+msgid "Meters / critters"
+msgstr "Индикаторы / питомцы"
+
+#: contents/ui/ProviderOverridesDialog.qml:112
+#: contents/ui/configGeneral.qml:112
+msgid "Weekly"
+msgstr "Неделя"
+
+#: contents/ui/ProviderOverridesDialog.qml:114
+#: contents/ui/configGeneral.qml:112
+msgid "Lowest remaining"
+msgstr "Наименьший остаток"
+
+#: contents/ui/ProviderOverridesDialog.qml:115
+#: contents/ui/configGeneral.qml:112
+msgid "Session (5-hour)"
+msgstr "Сессия (5 часов)"
+
+#: contents/ui/ProviderOverridesDialog.qml:119 contents/ui/main.qml:259
+msgid "Balance"
+msgstr "Баланс"
+
+#: contents/ui/ProviderOverridesDialog.qml:119
+#: contents/ui/ProviderOverridesDialog.qml:130
+msgid "Percentage"
+msgstr "Процент"
+
+#: contents/ui/ProviderOverridesDialog.qml:123
+#: contents/ui/configGeneral.qml:124
+msgid "Used"
+msgstr "Использовано"
+
+#: contents/ui/ProviderOverridesDialog.qml:123
+#: contents/ui/configGeneral.qml:124
+msgid "Remaining"
+msgstr "Осталось"
+
+#: contents/ui/ProviderOverridesDialog.qml:128
+msgid "Appearance"
+msgstr "Внешний вид"
+
+#: contents/ui/ProviderOverridesDialog.qml:132
+msgid "Critters"
+msgstr "Питомцы"
+
+#: contents/ui/ProviderOverridesDialog.qml:134
+msgid "Clicks"
+msgstr "Нажатия"
+
+#: contents/ui/ProviderOverridesDialog.qml:142 contents/ui/configGeneral.qml:41
+msgid "Open usage dashboard"
+msgstr "Открыть панель использования"
+
+#: contents/ui/ProviderOverridesDialog.qml:144 contents/ui/configGeneral.qml:41
+msgid "Open status page"
+msgstr "Открыть страницу состояния"
+
+#: contents/ui/ProviderOverridesDialog.qml:146 contents/ui/configGeneral.qml:41
+msgid "Run command"
+msgstr "Выполнить команду"
+
+#: contents/ui/ProviderOverridesDialog.qml:147 contents/ui/configGeneral.qml:40
+msgid "Nothing"
+msgstr "Ничего"
+
+#: contents/ui/ProviderOverridesDialog.qml:152 contents/ui/configGeneral.qml:75
+msgid "Panel display:"
+msgstr "Отображение на панели:"
+
+#: contents/ui/ProviderOverridesDialog.qml:154
+msgid "Show percentage:"
+msgstr "Показывать процент:"
+
+#: contents/ui/ProviderOverridesDialog.qml:156
+msgid "Label shows:"
+msgstr "Надпись показывает:"
+
+#: contents/ui/ProviderOverridesDialog.qml:158
+#: contents/ui/configGeneral.qml:110
+msgid "Percentage window:"
+msgstr "Окно процента:"
+
+#: contents/ui/ProviderOverridesDialog.qml:160
+#: contents/ui/configGeneral.qml:122
+msgid "Percentage shows:"
+msgstr "Процент показывает:"
+
+#: contents/ui/ProviderOverridesDialog.qml:162
+msgid "Time until reset:"
+msgstr "Время до сброса:"
+
+#: contents/ui/ProviderOverridesDialog.qml:164
+msgid "Critters:"
+msgstr "Питомцы:"
+
+#: contents/ui/ProviderOverridesDialog.qml:166
+#: contents/ui/configGeneral.qml:152
+msgid "Middle click:"
+msgstr "Средний щелчок:"
+
+#: contents/ui/ProviderOverridesDialog.qml:168
+#: contents/ui/configGeneral.qml:163
+msgid "Double click:"
+msgstr "Двойной щелчок:"
+
+#: contents/ui/ProviderOverridesDialog.qml:170
+#: contents/ui/configGeneral.qml:174
+msgid "Command:"
+msgstr "Команда:"
+
+#: contents/ui/ProviderOverridesDialog.qml:176
+msgid "Plain meter bars"
+msgstr "Простые полосы индикатора"
+
+#: contents/ui/ProviderOverridesDialog.qml:177
+msgid "Show"
+msgstr "Показать"
+
+#: contents/ui/ProviderOverridesDialog.qml:205
+#: contents/ui/ProviderOverridesDialog.qml:212
+#: contents/ui/ProviderOverridesDialog.qml:214
+#: contents/ui/ProviderOverridesDialog.qml:220
+#: contents/ui/ProviderOverridesDialog.qml:222
+msgid "Global: %1"
+msgstr "Глобально: %1"
+
+#: contents/ui/ProviderOverridesDialog.qml:207
+#: contents/ui/ProviderOverridesDialog.qml:216
+msgid "Global: shown"
+msgstr "Глобально: показано"
+
+#: contents/ui/ProviderOverridesDialog.qml:207
+#: contents/ui/ProviderOverridesDialog.qml:216
+msgid "Global: hidden"
+msgstr "Глобально: скрыто"
+
+#: contents/ui/ProviderOverridesDialog.qml:210
+msgid "Global: balance"
+msgstr "Глобально: баланс"
+
+#: contents/ui/ProviderOverridesDialog.qml:210
+msgid "Global: percentage, else balance"
+msgstr "Глобально: процент, иначе баланс"
+
+#: contents/ui/ProviderOverridesDialog.qml:218
+msgid "Global: plain bars"
+msgstr "Глобально: простые полосы"
+
+#: contents/ui/ProviderOverridesDialog.qml:218
+msgid "Global: critters"
+msgstr "Глобально: питомцы"
+
+#: contents/ui/ProviderOverridesDialog.qml:222
+msgid "Global: none"
+msgstr "Глобально: нет"
+
+#: contents/ui/ProviderOverridesDialog.qml:311 contents/ui/main.qml:138
+msgctxt "short duration unit"
+msgid "h"
+msgstr "ч"
+
+#: contents/ui/ProviderOverridesDialog.qml:312 contents/ui/main.qml:139
+msgctxt "short duration unit"
+msgid "m"
+msgstr "мин"
+
+#: contents/ui/ProviderOverridesDialog.qml:315 contents/ui/main.qml:142
+#: contents/ui/main.qml:146
+#, javascript-format
+msgid "%1%2 %3%4"
+msgstr "%1%2 %3%4"
+
+#: contents/ui/ProviderOverridesDialog.qml:316
+#: contents/ui/ProviderOverridesDialog.qml:317 contents/ui/main.qml:143
+#: contents/ui/main.qml:147 contents/ui/main.qml:148
+#, javascript-format
+msgid "%1%2"
+msgstr "%1%2"
+
+#: contents/ui/ProviderOverridesDialog.qml:347
+msgid ""
+"Only ticked rows override the General settings, and only for this provider."
+msgstr ""
+"Только отмеченные строки переопределяют общие настройки и только для этого "
+"провайдера."
+
+#: contents/ui/ProviderOverridesDialog.qml:382
+msgid "Override %1"
+msgstr "Переопределить %1"
+
+#: contents/ui/ProviderOverridesDialog.qml:411
+#: contents/ui/configGeneral.qml:175
+msgid "e.g. konsole -e codex"
+msgstr "например, konsole -e codex"
+
+#: contents/ui/ProviderOverridesDialog.qml:450
+msgid "Preview"
+msgstr "Предпросмотр"
+
+#: contents/ui/ProviderOverridesDialog.qml:508
+msgid "OK"
+msgstr "ОК"
+
+#: contents/ui/ProviderOverridesDialog.qml:514
+msgid "Reset to global"
+msgstr "Сбросить к общим"
+
+#: contents/ui/ProviderOverridesDialog.qml:521
+#: contents/ui/configProviders.qml:416
+msgid "Cancel"
+msgstr "Отмена"
+
+#: contents/ui/configGeneral.qml:54
+msgid "Refresh interval:"
+msgstr "Интервал обновления:"
+
+#: contents/ui/configGeneral.qml:58 contents/ui/configGeneral.qml:66
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 минута"
+msgstr[1] "%1 минуты"
+msgstr[2] "%1 минут"
+
+#: contents/ui/configGeneral.qml:91
+msgid "One meter per provider (default: one merged meter)"
+msgstr "Отдельный индикатор для каждого провайдера (по умолчанию один общий)"
+
+#: contents/ui/configGeneral.qml:97
+msgid "Show percentage next to the icon"
+msgstr "Показывать процент рядом со значком"
+
+#: contents/ui/configGeneral.qml:102
+msgid "Show time until reset"
+msgstr "Показывать время до сброса"
+
+#: contents/ui/configGeneral.qml:134
+msgid "Hide critters (plain meter bars)"
+msgstr "Скрыть питомцев (простые полосы индикатора)"
+
+#: contents/ui/configGeneral.qml:139
+msgid "Usage bars fill:"
+msgstr "Заполнение полос использования:"
+
+#: contents/ui/configGeneral.qml:140
+msgid "As remaining"
+msgstr "По остатку"
+
+#: contents/ui/configGeneral.qml:140
+msgid "As used"
+msgstr "По использованию"
+
+#: contents/ui/configGeneral.qml:183
+msgid ""
+"Used by \"Run command\". A provider's own icon follows its settings on the "
+"Providers page; on the merged meter, the dashboard and status page open for "
+"the provider it currently shows."
+msgstr ""
+"Используется действием «Выполнить команду». Собственный значок провайдера "
+"следует его настройкам на странице «Провайдеры»; на общем индикаторе панель "
+"использования и страница состояния открываются для провайдера, который "
+"сейчас показан."
+
+#: contents/ui/configGeneral.qml:193
+msgid "Menu:"
+msgstr "Меню:"
+
+#: contents/ui/configGeneral.qml:194
+msgid "Show cost section (local token logs)"
+msgstr "Показывать раздел расходов (локальные журналы токенов)"
+
+#: contents/ui/configGeneral.qml:200
+msgid ""
+"Cost scans can use significant disk and memory resources. Automatic scans "
+"run at most once per hour; use the separate menu action for an immediate "
+"scan."
+msgstr ""
+"Сканирование расходов может заметно нагружать диск и память. Автоматические "
+"сканирования выполняются не чаще раза в час; для немедленного запуска "
+"используйте отдельный пункт меню."
+
+#: contents/ui/configGeneral.qml:208
+msgid "Show provider status"
+msgstr "Показывать состояние провайдеров"
+
+#: contents/ui/configGeneral.qml:215
+msgid "Notifications:"
+msgstr "Уведомления:"
+
+#: contents/ui/configGeneral.qml:216
+msgid "When a quota runs low or resets"
+msgstr "Когда квота заканчивается или сбрасывается"
+
+#: contents/ui/configGeneral.qml:224
+msgid "Low below"
+msgstr "Низкий порог"
+
+#: contents/ui/configGeneral.qml:231
+msgid "Low quota threshold in percent left"
+msgstr "Порог низкой квоты в процентах остатка"
+
+#: contents/ui/configGeneral.qml:241
+msgid "When a provider's status changes"
+msgstr "Когда меняется состояние провайдера"
+
+#: contents/ui/configGeneral.qml:247
+msgid "When a provider fails two refreshes in a row"
+msgstr "Когда провайдер терпит неудачу два обновления подряд"
+
+#: contents/ui/configGeneral.qml:253
+msgid ""
+"Only changes seen while the widget runs are announced, never what it finds "
+"on start. Status changes need \"Show provider status\"."
+msgstr ""
+"Объявляются только изменения, замеченные во время работы виджета, но не "
+"данные, найденные при запуске. Для изменений состояния нужна настройка "
+"«Показывать состояние провайдеров»."
+
+#: contents/ui/configGeneral.qml:263
+msgid "codexbar CLI path:"
+msgstr "Путь к codexbar CLI:"
+
+#: contents/ui/configGeneral.qml:264
+msgid "auto (codexbar in PATH)"
+msgstr "автоматически (codexbar в PATH)"
+
+#: contents/ui/configGeneral.qml:271
+msgid "CLI environment file:"
+msgstr "Файл окружения CLI:"
+
+#: contents/ui/configGeneral.qml:272
+msgid "optional, e.g. ~/.config/codexbar/widget.env"
+msgstr "необязательно, например ~/.config/codexbar/widget.env"
+
+#: contents/ui/configGeneral.qml:280
+msgid ""
+"KEY=VALUE lines exported only to the codexbar process, for provider API keys "
+"such as OPENCODE_API_KEY. Quote values that contain spaces. Keep the file "
+"readable by you alone (chmod 600). Plasma does not pass your shell "
+"environment to widgets."
+msgstr ""
+"Строки KEY=VALUE экспортируются только в процесс codexbar, например для "
+"ключей API провайдеров вроде OPENCODE_API_KEY. Заключайте значения с "
+"пробелами в кавычки. Файл должен быть доступен на чтение только вам (chmod "
+"600). Plasma не передаёт виджетам окружение вашей оболочки."
+
+#: contents/ui/configGeneral.qml:290
+msgid "Claude accounts:"
+msgstr "Аккаунты Claude:"
+
+#: contents/ui/configGeneral.qml:291
+msgid "Show all accounts from a schema-v1 adapter"
+msgstr "Показывать все аккаунты из адаптера schema-v1"
+
+#: contents/ui/configGeneral.qml:296
+msgid "Adapter executable path:"
+msgstr "Путь к адаптеру:"
+
+#: contents/ui/configGeneral.qml:298
+msgid "auto (cswap in PATH)"
+msgstr "автоматически (cswap в PATH)"
+
+#: contents/ui/configGeneral.qml:307
+msgid ""
+"The widget only runs --list --json and an explicitly selected --switch-to "
+"<slot> --json operation."
+msgstr ""
+"Виджет запускает только операции --list --json и явно выбранную --switch-to "
+"<slot> --json."
+
+#: contents/ui/configProviders.qml:44
+msgid "Auto"
+msgstr "Авто"
+
+#: contents/ui/configProviders.qml:44
+msgid "Web"
+msgstr "Веб"
+
+#: contents/ui/configProviders.qml:44
+msgid "CLI"
+msgstr "CLI"
+
+#: contents/ui/configProviders.qml:44
+msgid "OAuth"
+msgstr "OAuth"
+
+#: contents/ui/configProviders.qml:44
+msgid "API"
+msgstr "API"
+
+#: contents/ui/configProviders.qml:86
+msgid "Config: %1"
+msgstr "Конфигурация: %1"
+
+#: contents/ui/configProviders.qml:164
+msgid "%1 (not enabled)"
+msgstr "%1 (не включён)"
+
+#: contents/ui/configProviders.qml:184
+msgid ""
+"Providers, whether they are enabled and their data source come from "
+"CodexBar's config.json, which the CodexBar CLI and app share; Apply writes "
+"your changes there with codexbar config enable/disable/set-source. Each "
+"enabled provider costs a probe per refresh. The gear button opens per-"
+"provider overrides for the panel settings; anything left unticked there "
+"follows the General page."
+msgstr ""
+"Провайдеры, их включение и источник данных берутся из config.json CodexBar, "
+"общего для CLI и приложения CodexBar; кнопка «Применить» записывает "
+"изменения командами codexbar config enable/disable/set-source. Каждый "
+"включённый провайдер добавляет одну проверку при каждом обновлении. Кнопка с "
+"шестерёнкой открывает переопределения настроек панели для провайдера; всё "
+"неотмеченное следует общей странице."
+
+#: contents/ui/configProviders.qml:186
+msgid ""
+"Providers and whether they are enabled come from CodexBar's config.json, "
+"which the CodexBar CLI and app share; Apply writes your changes there with "
+"codexbar config enable/disable. Each enabled provider costs a probe per "
+"refresh. The source column shows the source stored in config.json; any other "
+"choice overrides it for this widget only (--source). The gear button opens "
+"per-provider overrides for the panel settings; anything left unticked there "
+"follows the General page."
+msgstr ""
+"Провайдеры и их включение берутся из config.json CodexBar, общего для CLI и "
+"приложения CodexBar; кнопка «Применить» записывает изменения командами "
+"codexbar config enable/disable. Каждый включённый провайдер добавляет одну "
+"проверку при каждом обновлении. Столбец источника показывает значение, "
+"сохранённое в config.json; любой другой выбор переопределяет его только для "
+"этого виджета (--source). Кнопка с шестерёнкой открывает переопределения "
+"настроек панели для провайдера; всё неотмеченное следует общей странице."
+
+#: contents/ui/configProviders.qml:187
+msgid ""
+"Providers are probed with the codexbar CLI. Only enable providers you "
+"actually use — each one costs a probe per refresh. The source column picks "
+"the CodexBar data source (--source) for a provider; Auto lets the CLI "
+"decide. The gear button opens per-provider overrides for the panel settings; "
+"anything left unticked there follows the General page."
+msgstr ""
+"Провайдеры проверяются через codexbar CLI. Включайте только те провайдеры, "
+"которыми действительно пользуетесь: каждый добавляет одну проверку при "
+"каждом обновлении. Столбец источника задаёт источник данных CodexBar (--"
+"source) для провайдера; «Авто» позволяет решить CLI. Кнопка с шестерёнкой "
+"открывает переопределения настроек панели для провайдера; всё неотмеченное "
+"следует общей странице."
+
+#: contents/ui/configProviders.qml:196
+msgid "Custom panel settings are active for %1 provider."
+msgid_plural "Custom panel settings are active for %1 providers."
+msgstr[0] "Для %1 провайдера активны собственные настройки панели."
+msgstr[1] "Для %1 провайдеров активны собственные настройки панели."
+msgstr[2] "Для %1 провайдеров активны собственные настройки панели."
+
+#: contents/ui/configProviders.qml:201
+msgid "Reset All…"
+msgstr "Сбросить всё…"
+
+#: contents/ui/configProviders.qml:218
+msgid "Show enabled only"
+msgstr "Показывать только включённые"
+
+#: contents/ui/configProviders.qml:275
+msgid "Data source for %1"
+msgstr "Источник данных для %1"
+
+#: contents/ui/configProviders.qml:290
+msgid "Provider settings for %1"
+msgstr "Настройки провайдера %1"
+
+#: contents/ui/configProviders.qml:291
+msgid "Per-provider panel settings for %1"
+msgstr "Настройки панели для провайдера %1"
+
+#: contents/ui/configProviders.qml:310 contents/ui/configProviders.qml:312
+msgid "Reset %1 to global defaults"
+msgstr "Сбросить %1 к глобальным настройкам"
+
+#: contents/ui/configProviders.qml:313
+msgid "%1 has no custom panel settings to reset"
+msgstr "У %1 нет собственных настроек панели для сброса"
+
+#: contents/ui/configProviders.qml:326
+msgid ""
+"Can't find what you're looking for? Only enabled providers are shown. <a "
+"href=\"#\">Show all providers</a>"
+msgstr ""
+"Не нашли нужный провайдер? Показаны только включённые. <a "
+"href=\"#\">Показать всех провайдеров</a>"
+
+#: contents/ui/configProviders.qml:372
+msgid "Reset all provider overrides?"
+msgstr "Сбросить все переопределения провайдеров?"
+
+#: contents/ui/configProviders.qml:373
+msgid "Reset %1 to global defaults?"
+msgstr "Сбросить %1 к глобальным настройкам?"
+
+#: contents/ui/configProviders.qml:381
+msgid "This provider will go back to using the General settings:"
+msgid_plural "These providers will go back to using the General settings:"
+msgstr[0] "Этот провайдер вернётся к общим настройкам:"
+msgstr[1] "Эти провайдеры вернутся к общим настройкам:"
+msgstr[2] "Эти провайдеры вернутся к общим настройкам:"
+
+#: contents/ui/configProviders.qml:384
+msgid ""
+"%1's custom panel settings will be removed and it will follow the General "
+"settings again."
+msgstr ""
+"Собственные настройки панели для %1 будут удалены, и он снова будет "
+"следовать общим настройкам."
+
+#: contents/ui/configProviders.qml:400
+msgid "Nothing changes until you click Apply or OK."
+msgstr "Изменения не вступят в силу, пока вы не нажмёте «Применить» или «ОК»."
+
+#: contents/ui/configProviders.qml:409
+msgid "Reset All"
+msgstr "Сбросить всё"
+
+#: contents/ui/configProviders.qml:409
+msgid "Reset"
+msgstr "Сбросить"
+
+#: contents/ui/main.qml:137
+msgctxt "short duration unit"
+msgid "d"
+msgstr "д"
+
+#: contents/ui/main.qml:154
+msgid "Resets now"
+msgstr "Сбрасывается сейчас"
+
+#: contents/ui/main.qml:156
+msgid "Resets in %1"
+msgstr "Сброс через %1"
+
+#: contents/ui/main.qml:158
+msgid "Resets %1"
+msgstr "Сброс %1"
+
+#: contents/ui/main.qml:166
+msgid "Updated just now"
+msgstr "Обновлено только что"
+
+#: contents/ui/main.qml:168
+msgid "Updated %1 minute ago"
+msgid_plural "Updated %1 minutes ago"
+msgstr[0] "Обновлено %1 минуту назад"
+msgstr[1] "Обновлено %1 минуты назад"
+msgstr[2] "Обновлено %1 минут назад"
+
+#: contents/ui/main.qml:170
+msgid "Updated %1 hour ago"
+msgid_plural "Updated %1 hours ago"
+msgstr[0] "Обновлено %1 час назад"
+msgstr[1] "Обновлено %1 часа назад"
+msgstr[2] "Обновлено %1 часов назад"
+
+#: contents/ui/main.qml:171
+msgid "Updated %1 day ago"
+msgid_plural "Updated %1 days ago"
+msgstr[0] "Обновлено %1 день назад"
+msgstr[1] "Обновлено %1 дня назад"
+msgstr[2] "Обновлено %1 дней назад"
+
+#: contents/ui/main.qml:182
+msgid "On pace"
+msgstr "В соответствии с темпом"
+
+#: contents/ui/main.qml:184
+msgid "Ahead of pace"
+msgstr "Опережает темп"
+
+#: contents/ui/main.qml:186
+#, javascript-format
+msgid "%1% in deficit"
+msgstr "%1% отставания от темпа"
+
+#: contents/ui/main.qml:187
+#, javascript-format
+msgid "%1% in reserve"
+msgstr "%1% запаса"
+
+#: contents/ui/main.qml:194
+msgid "Runs out now"
+msgstr "Заканчивается сейчас"
+
+#: contents/ui/main.qml:196
+msgid "Lasts until reset"
+msgstr "Хватит до сброса"
+
+#: contents/ui/main.qml:197
+msgid "Runs out in %1"
+msgstr "Закончится через %1"
+
+#: contents/ui/main.qml:204 contents/ui/main.qml:208
+msgid "Pace: %1"
+msgstr "Темп: %1"
+
+#: contents/ui/main.qml:207
+msgid "Pace: %1 · %2"
+msgstr "Темп: %1 · %2"
+
+#: contents/ui/main.qml:221
+msgctxt "rate window"
+msgid "Monthly"
+msgstr "Месяц"
+
+#: contents/ui/main.qml:223
+msgid "Extra"
+msgstr "Дополнительно"
+
+#: contents/ui/main.qml:225
+msgid "Gemini Models"
+msgstr "Модели Gemini"
+
+#: contents/ui/main.qml:227
+msgid "Claude and GPT"
+msgstr "Claude и GPT"
+
+#: contents/ui/main.qml:229
+msgid "Gemini: 5 hours"
+msgstr "Gemini: 5 часов"
+
+#: contents/ui/main.qml:231
+msgid "Gemini: weekly"
+msgstr "Gemini: неделя"
+
+#: contents/ui/main.qml:233
+msgid "Claude/GPT: 5 hours"
+msgstr "Claude/GPT: 5 часов"
+
+#: contents/ui/main.qml:235
+msgid "Claude/GPT: weekly"
+msgstr "Claude/GPT: неделя"
+
+#: contents/ui/main.qml:237
+msgid "Fable only"
+msgstr "Только Fable"
+
+#: contents/ui/main.qml:239
+msgid "Limit"
+msgstr "Лимит"
+
+#: contents/ui/main.qml:241
+msgid "Premium"
+msgstr "Премиум"
+
+#: contents/ui/main.qml:243
+msgid "Chat"
+msgstr "Чат"
+
+#: contents/ui/main.qml:245
+msgid "7-day usage"
+msgstr "Использование за 7 дней"
+
+#: contents/ui/main.qml:253
+msgid "Extra usage balance"
+msgstr "Баланс дополнительного использования"
+
+#: contents/ui/main.qml:255
+msgid "Extra usage"
+msgstr "Дополнительное использование"
+
+#: contents/ui/main.qml:268
+msgid "Account %1"
+msgstr "Аккаунт %1"
+
+#: contents/ui/main.qml:270
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: contents/ui/main.qml:272 contents/ui/main.qml:276
+msgid "%1 · Account %2"
+msgstr "%1 · аккаунт %2"
+
+#: contents/ui/main.qml:284
+msgid "Organization"
+msgstr "Организация"
+
+#: contents/ui/main.qml:286
+msgid "Personal"
+msgstr "Личный"
+
+#: contents/ui/main.qml:295
+msgid "No usage windows reported."
+msgstr "Окна использования не переданы."
+
+#: contents/ui/main.qml:297
+msgid "Token expired. Refresh it with the account adapter."
+msgstr "Срок действия токена истёк. Обновите его через адаптер аккаунтов."
+
+#: contents/ui/main.qml:299
+msgid "Token expired. Switch to this account to refresh it."
+msgstr ""
+"Срок действия токена истёк. Переключитесь на этот аккаунт, чтобы обновить "
+"его."
+
+#: contents/ui/main.qml:301
+msgid ""
+"The stored credential belongs to another account. Repair it with the account "
+"adapter."
+msgstr ""
+"Сохранённые учётные данные принадлежат другому аккаунту. Исправьте это через "
+"адаптер аккаунтов."
+
+#: contents/ui/main.qml:303
+msgid ""
+"The stored credential belongs to another account. Switch to this account to "
+"repair it."
+msgstr ""
+"Сохранённые учётные данные принадлежат другому аккаунту. Переключитесь на "
+"этот аккаунт, чтобы исправить это."
+
+#: contents/ui/main.qml:305
+msgid ""
+"The stored login is no longer valid. Re-login with the adapter to restore "
+"this account."
+msgstr ""
+"Сохранённый вход больше не действителен. Войдите снова через адаптер, чтобы "
+"восстановить этот аккаунт."
+
+#: contents/ui/main.qml:307
+msgid "API-key account; subscription usage is unavailable."
+msgstr "Аккаунт с API-ключом; использование подписки недоступно."
+
+#: contents/ui/main.qml:309
+msgid "The adapter could not read this account's Keychain entry."
+msgstr "Адаптер не смог прочитать запись Keychain этого аккаунта."
+
+#: contents/ui/main.qml:311
+msgid "No stored credentials for this account slot."
+msgstr "Для этого слота аккаунта нет сохранённых учётных данных."
+
+#: contents/ui/main.qml:313
+msgid "Usage fetch failed."
+msgstr "Не удалось получить данные об использовании."
+
+#: contents/ui/main.qml:315
+msgid "Unrecognized Claude account adapter status: %1"
+msgstr "Неизвестное состояние адаптера аккаунтов Claude: %1"
+
+#: contents/ui/main.qml:323
+msgctxt "service status"
+msgid "All Systems Operational"
+msgstr "Все системы работают"
+
+#: contents/ui/main.qml:325
+msgctxt "service status"
+msgid "Operational"
+msgstr "Работает"
+
+#: contents/ui/main.qml:327
+msgctxt "service status"
+msgid "Partially Degraded Service"
+msgstr "Сервис работает с частичными сбоями"
+
+#: contents/ui/main.qml:329
+msgctxt "service status"
+msgid "Degraded Performance"
+msgstr "Снижена производительность"
+
+#: contents/ui/main.qml:331
+msgctxt "service status"
+msgid "Partial outage"
+msgstr "Частичный сбой"
+
+#: contents/ui/main.qml:333
+msgctxt "service status"
+msgid "Major outage"
+msgstr "Крупный сбой"
+
+#: contents/ui/main.qml:335
+msgctxt "service status"
+msgid "Critical issue"
+msgstr "Критическая проблема"
+
+#: contents/ui/main.qml:339
+msgctxt "service status"
+msgid "Maintenance"
+msgstr "Обслуживание"
+
+#: contents/ui/main.qml:341
+msgctxt "service status"
+msgid "Scheduled Maintenance"
+msgstr "Плановое обслуживание"
+
+#: contents/ui/main.qml:343
+msgctxt "service status"
+msgid "Service Disruption"
+msgstr "Сбой сервиса"
+
+#: contents/ui/main.qml:345
+msgctxt "service status"
+msgid "Service Information"
+msgstr "Информация о сервисе"
+
+#: contents/ui/main.qml:347
+msgctxt "service status"
+msgid "Status unknown"
+msgstr "Состояние неизвестно"
+
+#: contents/ui/main.qml:379
+#, javascript-format
+msgid "Session: %1% left"
+msgstr "Сессия: осталось %1%"
+
+#: contents/ui/main.qml:381
+#, javascript-format
+msgid "Weekly: %1% left"
+msgstr "Неделя: осталось %1%"
+
+#: contents/ui/main.qml:383
+msgid " · "
+msgstr " · "
+
+#: contents/ui/main.qml:382
+msgid "%1 - %2"
+msgstr "%1 - %2"
+
+#: contents/ui/main.qml:385
+msgid "%1 - refreshing…"
+msgstr "%1 - обновление…"
+
+#: contents/ui/main.qml:387
+msgid "%1 - no data"
+msgstr "%1 - нет данных"
+
+#: contents/ui/main.qml:581
+msgid "Timed out querying the Claude account adapter."
+msgstr "Адаптер аккаунтов Claude не ответил вовремя."
+
+#: contents/ui/main.qml:583
+msgid ""
+"Claude account adapter not found. Set its executable path in the settings."
+msgstr ""
+"Адаптер аккаунтов Claude не найден. Укажите путь к исполняемому файлу в "
+"настройках."
+
+#: contents/ui/main.qml:587
+msgid "The Claude account adapter returned no account data."
+msgstr "Адаптер аккаунтов Claude не вернул данные аккаунтов."
+
+#: contents/ui/main.qml:588
+msgid "Claude account adapter failed (exit %1)."
+msgstr "Адаптер аккаунтов Claude завершился с ошибкой (код %1)."
+
+#: contents/ui/main.qml:742
+msgid "the CodexBar CLI timed out"
+msgstr "CodexBar CLI не ответил вовремя"
+
+#: contents/ui/main.qml:744
+msgid "the CodexBar CLI was not found"
+msgstr "CodexBar CLI не найден"
+
+#: contents/ui/main.qml:746
+msgid "the CodexBar CLI crashed"
+msgstr "CodexBar CLI завершился с ошибкой"
+
+#: contents/ui/main.qml:747
+msgid "the CodexBar CLI failed (exit %1)"
+msgstr "CodexBar CLI завершился с ошибкой (код %1)"
+
+#: contents/ui/main.qml:875
+msgid "Timed out querying the CodexBar CLI"
+msgstr "CodexBar CLI не ответил вовремя"
+
+#: contents/ui/main.qml:880 contents/ui/main.qml:899
+msgid "%1 needs CodexBar CLI %2 or newer (installed: %3)"
+msgstr "%1 требует CodexBar CLI %2 или новее (установлено: %3)"
+
+#: contents/ui/main.qml:883
+msgid ""
+"CodexBar CLI crashed while fetching %1 — automatic refreshes skip it until "
+"you refresh manually"
+msgstr ""
+"CodexBar CLI завершился с ошибкой при получении %1 - автоматические "
+"обновления пропускают его до ручного обновления"
+
+#: contents/ui/main.qml:885
+msgid "CodexBar CLI not found — set the path in the settings"
+msgstr "CodexBar CLI не найден - укажите путь в настройках"
+
+#: contents/ui/main.qml:887
+msgid "Unexpected CodexBar CLI output (JSON parse failed)"
+msgstr "Неожиданный вывод CodexBar CLI (не удалось разобрать JSON)"
+
+#: contents/ui/main.qml:889
+msgid "No usage data available"
+msgstr "Данные об использовании недоступны"
+
+#: contents/ui/main.qml:890
+msgid "No usage data — check CodexBar login/configuration (exit %1)"
+msgstr ""
+"Нет данных об использовании - проверьте вход и конфигурацию CodexBar (код %1)"
+
+#: contents/ui/main.qml:901
+msgid "%1 is not supported by the installed CodexBar CLI"
+msgstr "%1 не поддерживается установленной версией CodexBar CLI"
+
+#: contents/ui/main.qml:1183
+msgid "Refresh failed: %1"
+msgstr "Обновление не удалось: %1"
+
+#: contents/ui/main.qml:1185
+msgid "%1: %2% left"
+msgstr "%1: осталось %2%"
+
+#: contents/ui/main.qml:1187
+msgid "%1 was reset: %2% left"
+msgstr "%1 сброшено: осталось %2%"
+
+#: contents/ui/main.qml:1189
+msgid "The service has recovered."
+msgstr "Сервис восстановил работу."
+
+#: contents/ui/main.qml:1190
+msgid "Service status: %1"
+msgstr "Состояние сервиса: %1"
+
+#: contents/config/config.qml:6
+msgid "General"
+msgstr "Общие"
+
+#: contents/config/config.qml:11
+msgid "Providers"
+msgstr "Провайдеры"
+
+#~ msgid "%1 h %2 m"
+#~ msgstr "%1 ч %2 м"
+
+#~ msgid "%1 h"
+#~ msgstr "%1 ч"
+
+#~ msgid "%1 m"
+#~ msgstr "%1 м"
+
+#~ msgid "%1 d %2 h"
+#~ msgstr "%1 д %2 ч"
+
+#~ msgid "%1 d"
+#~ msgstr "%1 д"
+
+#, javascript-format
+#~ msgid "%1d"
+#~ msgstr "%1д"
+
+#~ msgid "%1h"
+#~ msgstr "%1ч"
+
+#~ msgid "%1m"
+#~ msgstr "%1м"

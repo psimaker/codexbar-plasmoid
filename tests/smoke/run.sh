@@ -128,6 +128,7 @@ CODEXBAR_MOCK_CRASH=antigravity render panel-stale-merged "$(package stale-merge
 expect_extent panel-stale-merged height 16 40 640x88+0+0
 render popup "$(package popup "$three")" 560x860 -f planar
 render popup-used "$(package popup-used "$three" usageBarsShowUsed=true)" 560x860 -f planar
+LANGUAGE=ru render popup-ru "$(package popup-ru "$three")" 560x860 -f planar
 # A provider only config.json knows, such as a user plugin, still shows up.
 render popup-plugin "$(package plugin enabledProviders=codex,myplugin)" 560x860 -f planar
 expect_config codex myplugin

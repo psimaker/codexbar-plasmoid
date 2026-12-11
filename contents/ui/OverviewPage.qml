@@ -96,7 +96,7 @@ ColumnLayout {
                         rowSpacing: Math.round(Kirigami.Units.smallSpacing / 2)
 
                         PlasmaComponents3.Label {
-                            text: i18n("Session")
+                            text: i18nc("rate window", "Session")
                             opacity: 0.6
                             font: Kirigami.Theme.smallFont
                         }
@@ -124,7 +124,7 @@ ColumnLayout {
                         }
 
                         PlasmaComponents3.Label {
-                            text: i18n("Weekly")
+                            text: i18nc("rate window", "Weekly")
                             opacity: 0.6
                             font: Kirigami.Theme.smallFont
                         }

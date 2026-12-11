@@ -304,6 +304,19 @@ QQC2.Dialog {
             dialog.previewOverrides(), dialog.providerId, dialog.globals.showPercentInPanel)
     }
 
+    function previewDurationText(seconds) {
+        var totalMin = Math.max(1, Math.ceil(seconds / 60))
+        var hours = Math.floor(totalMin / 60)
+        var minutes = totalMin % 60
+        var hourUnit = i18nc("short duration unit", "h")
+        var minuteUnit = i18nc("short duration unit", "m")
+        if (hours > 0)
+            return minutes > 0
+                ? i18n("%1%2 %3%4", hours, hourUnit, minutes, minuteUnit)
+                : i18n("%1%2", hours, hourUnit)
+        return i18n("%1%2", minutes, minuteUnit)
+    }
+
     function previewPercentText() {
         var raw = dialog.previewOverrides()
         if (ProviderOverrides.effectivePanelValue(raw, dialog.providerId,
@@ -317,7 +330,7 @@ QQC2.Dialog {
         if (ProviderOverrides.effectivePercentStyle(raw, dialog.providerId, dialog.globals.percentStyle) === "used")
             v = 100 - v
         if (ProviderOverrides.effectiveShowResetCountdown(raw, dialog.providerId, dialog.globals.showResetCountdown))
-            return Math.round(v) + "% · 3h 50m"
+            return Math.round(v) + "% · " + dialog.previewDurationText(3 * 3600 + 50 * 60)
         return Math.round(v) + "%"
     }
 
