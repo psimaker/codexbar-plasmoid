@@ -8,7 +8,9 @@
 # Claude's OAuth only), and every call's arguments are appended to
 # $CODEXBAR_MOCK_STATE.calls. Fetching the provider named in
 # $CODEXBAR_MOCK_CRASH crashes with SIGSEGV. With $CODEXBAR_MOCK_READONLY
-# set, config.json cannot be written.
+# set, config.json cannot be written. The mock's version is
+# $CODEXBAR_MOCK_VERSION (0.70.0 by default); from 0.83.0 on, `config
+# providers --json` lists the sources each provider supports.
 fixtures="${CODEXBAR_FIXTURES:?CODEXBAR_FIXTURES is not set}"
 state="${CODEXBAR_MOCK_STATE:?CODEXBAR_MOCK_STATE is not set}"
 sources="$state.sources"
@@ -57,6 +59,11 @@ stored_sources() {
     if [ -f "$sources" ]; then cat "$sources"; else echo "claude oauth"; fi
 }
 
+# Whether the mock's version is $1 or newer.
+version_at_least() {
+    [ "$(printf '%s\n%s\n' "$1" "${CODEXBAR_MOCK_VERSION:-0.70.0}" | sort -V | head -n 1)" = "$1" ]
+}
+
 # CodexBar id for a --provider name or id, empty when unknown.
 provider_id() {
     awk -v name="$1" '$1 == name || $2 == name { print $1; exit }' "$providers"
@@ -65,10 +72,20 @@ provider_id() {
 config_command() {
     case "$1" in
         providers)
-            enabled_ids | awk 'NR == FNR { on[$1] = 1; next }
+            # The sources as CodexBar 0.87.0 lists them; the plugin lists none.
+            if version_at_least 0.83.0; then listed=1; else listed=0; fi
+            enabled_ids | awk -v listed="$listed" 'BEGIN {
+                    modes["codex"] = modes["claude"] = "\"api\",\"auto\",\"cli\",\"oauth\",\"web\""
+                    modes["antigravity"] = "\"auto\",\"cli\",\"statusline\""
+                    modes["groq"] = "\"api\",\"auto\",\"web\""
+                    modes["trustedrouter"] = "\"api\",\"auto\""
+                    modes["replicate"] = "\"auto\",\"web\""
+                }
+                NR == FNR { on[$1] = 1; next }
                 { name = $3; for (i = 4; i <= NF; i++) name = name " " $i
-                  printf "%s{\"displayName\":\"%s\",\"enabled\":%s,\"provider\":\"%s\",\"defaultEnabled\":%s}",
-                      (n++ ? "," : "["), name, ($1 in on) ? "true" : "false", $1, ($1 == "codex") ? "true" : "false" }
+                  auth = (listed && ($1 in modes)) ? ",\"authentication\":{\"sourceModes\":[" modes[$1] "]}" : ""
+                  printf "%s{\"displayName\":\"%s\",\"enabled\":%s,\"provider\":\"%s\",\"defaultEnabled\":%s%s}",
+                      (n++ ? "," : "["), name, ($1 in on) ? "true" : "false", $1, ($1 == "codex") ? "true" : "false", auth }
                 END { print "]" }' - "$providers"
             ;;
         dump)
@@ -89,9 +106,9 @@ config_command() {
                 exit 1
             fi
             case "$5" in
-                auto | web | cli | oauth | api) ;;
+                auto | web | cli | oauth | api | statusline) ;;
                 *)
-                    echo '[{"provider":"cli","error":{"code":1,"message":"Unknown or missing source. Use --source auto|web|cli|oauth|api."}}]'
+                    echo '[{"provider":"cli","error":{"code":1,"message":"Unknown or missing source. Use --source auto|web|cli|oauth|api|statusline."}}]'
                     exit 1
                     ;;
             esac

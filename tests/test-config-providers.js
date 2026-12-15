@@ -43,6 +43,24 @@ assert.deepEqual(plain(list), [
 assert.deepEqual(plain(lib.enabledIds(list)), ["codex", "claude", "myplugin"])
 assert.deepEqual(plain(lib.defaultIds(list)), ["codex"])
 
+// CodexBar 0.83.0 and newer list the sources each provider supports
+// (authentication.sourceModes); entries keep them, and have none without.
+{
+    const listed = lib.parse(JSON.stringify([
+        { displayName: "Antigravity", enabled: true, provider: "antigravity", defaultEnabled: false,
+          authentication: { sourceModes: ["auto", "cli", "statusline"], environmentVariables: [] } },
+        { displayName: "Empty", enabled: false, provider: "empty", defaultEnabled: false,
+          authentication: { sourceModes: [] } },
+        { displayName: "Odd", enabled: false, provider: "odd", defaultEnabled: false,
+          authentication: { sourceModes: "auto" } },
+    ]), JSON.stringify({ providers: [{ id: "antigravity", source: "statusline" }] }), catalog.cliProviderId)
+    assert.deepEqual(plain(listed[0].sourceModes), ["auto", "cli", "statusline"])
+    assert.equal(listed[0].source, "statusline")
+    assert.equal("sourceModes" in listed[1], false)
+    assert.equal("sourceModes" in listed[2], false)
+    assert.equal("sourceModes" in list[0], false)
+}
+
 // an unreadable dump keeps every source at auto; an unreadable list is null
 assert.equal(lib.parse(providers, "", catalog.cliProviderId)[2].source, "auto")
 assert.equal(lib.parse("", dump, catalog.cliProviderId), null)
@@ -403,6 +421,35 @@ function sourceList(sources, on = ["codex", "claude"]) {
     assert.deepEqual(plain(lib.sourceChanges(stored,
         lib.migratedSources(stored, { codex: "api", claude: "cli", cursor: "api" }))),
         ["set-source --provider codex --source api"])
+}
+
+// config.json listing the sources each provider supports (CodexBar 0.83.0
+// or newer) and storing `sources`.
+function listedSources(sources) {
+    const modes = {
+        codex: ["api", "auto", "cli", "oauth", "web"],
+        antigravity: ["auto", "cli", "statusline"],
+        openrouter: ["api", "auto"],
+    }
+    return lib.parse(JSON.stringify(Object.entries(modes).map(([id, sourceModes]) => ({
+        displayName: id, enabled: true, provider: id, defaultEnabled: id === "codex",
+        authentication: { sourceModes },
+    }))), JSON.stringify({ providers: Object.entries(sources).map(([id, source]) => ({ id, source })) }),
+    catalog.cliProviderId)
+}
+
+{
+    // the status line (CodexBar 0.87.0) is mirrored and set like any source
+    assert.deepEqual(plain(lib.storedSources(listedSources({ antigravity: "statusline" }))),
+        { antigravity: "statusline" })
+    assert.deepEqual(plain(lib.sourceChanges(listedSources({}), { antigravity: "statusline" })),
+        ["set-source --provider antigravity --source statusline"])
+    // the widget's own sources move only where config.json lists them:
+    // CodexBar rejects OAuth for Antigravity and Web for OpenRouter
+    assert.deepEqual(plain(lib.migratedSources(listedSources({}),
+        { codex: "oauth", antigravity: "oauth", openrouter: "web" })), { codex: "oauth" })
+    assert.deepEqual(plain(lib.migratedSources(listedSources({}), { openrouter: "api" })),
+        { openrouter: "api" })
 }
 
 // An Apply writes its enable/disable and set-source steps in one go; one

@@ -294,13 +294,14 @@ fi
 kill "$external_pid" 2>/dev/null || true
 wait "$external_pid" 2>/dev/null || true
 
-# With CLI 0.73.0 config.json holds the data sources: the widget's own
+# From CLI 0.73.0 on config.json holds the data sources: the widget's own
 # --source choices move there once, for providers without a stored source
 # (Codex) while a stored one wins (Claude's OAuth), and probes pass no
-# --source. The Providers page shows the stored sources, and OK, which writes
-# every key of the page, leaves config.json as it is.
+# --source. The Providers page shows the stored sources among the ones each
+# provider supports (listed since 0.83.0), and OK, which writes every key of
+# the page, leaves config.json as it is.
 rm -f "$CODEXBAR_MOCK_STATE" "$CODEXBAR_MOCK_STATE.sources" "$CODEXBAR_MOCK_STATE.calls"
-CODEXBAR_MOCK_VERSION=0.73.0 plasmoidviewer \
+CODEXBAR_MOCK_VERSION=0.87.0 plasmoidviewer \
     -a "$(package sources "$three" providerSources=claude=cli,codex=api)" -s 560x860 -f planar \
     >"$out/settings-sources.log" 2>&1 &
 sources_pid=$!
