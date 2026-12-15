@@ -39,6 +39,8 @@ catalog.registerName("myplugin", "My Plugin")
 catalog.registerName("codex", "Not Codex")
 assert.equal(catalog.meta("myplugin").name, "My Plugin")
 assert.equal(catalog.meta("codex").name, "Codex")
+// CodexBar 0.87 renamed Cursor to Grok Build; its --provider name stays cursor
+assert.equal(catalog.meta("cursor").name, "Grok Build")
 // entries without a provider field (older CLI output) are kept; junk is not
 assert.equal(catalog.entriesForProvider([{ usage: {} }], "codex").length, 1)
 assert.equal(catalog.entriesForProvider([null, 3, "x"], "codex").length, 0)
@@ -228,6 +230,7 @@ assert.equal(catalog.slotTitle("codex", "secondary", 10080, ""), "Weekly")
 assert.equal(catalog.barColor("codex", "#232629", false, "#a0a0a0"), "#49A3B0")
 assert.equal(catalog.barColor("vercel", "#232629", false, "#a0a0a0"), "#232629")
 assert.equal(catalog.barColor("trustedrouter", "#fcfcfc"), "#fcfcfc")
+assert.equal(catalog.barColor("morse", "#232629"), "#232629")
 assert.equal(catalog.barColor("codex", "#232629", true, "#a0a0a0"), "#a0a0a0")
 assert.equal(catalog.barColor("myplugin", "#232629"), "#888888")
 for (const id of catalog.LABEL_COLORED_BARS)
@@ -245,6 +248,11 @@ assert.equal(catalog.windowDetail(keyLimit, "trustedrouter"), "$1.80 / $10.00")
 const credit = { usedPercent: 40, resetDescription: "$6.00 of $10.00 left", resetsAt: "2026-11-27T15:00:00Z" }
 assert.equal(catalog.resetText(credit, resetNow, true), "Resets in 1d 3h")
 assert.equal(catalog.windowDetail(credit, "googledeveloper"), "$6.00 of $10.00 left")
+// Morse's key spend limit: spent / limit as the detail, its own reset date
+const spendLimit = { usedPercent: 18, resetDescription: "$1.80 / $10.00", resetsAt: "2026-11-27T15:00:00Z" }
+assert.equal(catalog.isDetailBacked("morse"), true)
+assert.equal(catalog.resetText(spendLimit, resetNow, true), "Resets in 1d 3h")
+assert.equal(catalog.windowDetail(spendLimit, "morse"), "$1.80 / $10.00")
 // everywhere else the description stays the reset time it is
 const described = { usedPercent: 10, resetDescription: "tomorrow at 9:00" }
 assert.equal(catalog.resetText(described, resetNow), "Resets tomorrow at 9:00")
