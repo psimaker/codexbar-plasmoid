@@ -23,6 +23,7 @@ KCM.SimpleKCM {
     property string cfg_percentStyle: "remaining"
     property bool cfg_showResetCountdown: false
     property bool cfg_hideCritters: false
+    property bool cfg_usageBarsShowUsed: false
     property string cfg_middleClickAction: "none"
     property string cfg_doubleClickAction: "none"
     property string cfg_launchCommand
@@ -350,6 +351,7 @@ KCM.SimpleKCM {
             percentStyle: page.cfg_percentStyle,
             showResetCountdown: page.cfg_showResetCountdown,
             hideCritters: page.cfg_hideCritters,
+            usageBarsShowUsed: page.cfg_usageBarsShowUsed,
             middleClickAction: page.cfg_middleClickAction,
             doubleClickAction: page.cfg_doubleClickAction,
             launchCommand: page.cfg_launchCommand

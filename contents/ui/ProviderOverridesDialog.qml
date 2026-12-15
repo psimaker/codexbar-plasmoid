@@ -471,6 +471,9 @@ QQC2.Dialog {
                         remainingSecondary: dialog.previewSampleWeekly
                         stale: false
                         hideCritters: dialog.previewHideCritters()
+                        // Not a per-provider setting: the panel fills every
+                        // meter by the global Usage bars fill.
+                        fillUsed: dialog.globals.usageBarsShowUsed === true
                     }
 
                     QQC2.Label {
