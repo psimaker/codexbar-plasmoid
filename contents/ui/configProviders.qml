@@ -40,9 +40,10 @@ KCM.SimpleKCM {
     readonly property var overriddenIds: ProviderOverrides.overriddenProviders(
         cfg_providerOverrides, providerIds())
 
-    readonly property var sourceLabels: [
-        i18n("Auto"), i18n("Web"), i18n("CLI"), i18n("OAuth"), i18n("API")
-    ]
+    readonly property var sourceLabels: ({
+        "auto": i18n("Auto"), "web": i18n("Web"), "cli": i18n("CLI"), "oauth": i18n("OAuth"),
+        "api": i18n("API"), "statusline": i18n("Status line")
+    })
 
     // CodexBar's config.json as the widget last read it (#25), or null while
     // the widget keeps its own list (CodexBar CLI older than 0.66).
@@ -74,17 +75,28 @@ KCM.SimpleKCM {
         return Catalog.PROVIDERS[id] === undefined && entry ? entry.name : Catalog.meta(id).name
     }
 
-    // Source choices for one provider. When config.json holds the sources,
+    function sourceLabel(source) {
+        return page.sourceLabels[source] || source
+    }
+
+    // The sources the column offers for one provider: the ones CodexBar
+    // supports for it when config.json lists them (CodexBar CLI 0.83.0 or
+    // newer), and the one it has now.
+    function sourceChoices(id) {
+        var entry = configEntry(id)
+        return ProviderSources.choices(entry ? entry.sourceModes : null,
+            ProviderSources.sourceFor(page.cfg_providerSources, id))
+    }
+
+    // The labels of sourceChoices(id). When config.json holds the sources,
     // the column shows and sets the one stored there. With an older CLI the
     // first choice is the stored source and the others override it for the
     // widget's probes.
     function sourceModel(id) {
-        var labels = page.sourceLabels.slice()
+        var labels = sourceChoices(id).map(function (source) { return page.sourceLabel(source) })
         var entry = configEntry(id)
-        if (entry && !page.storesSources) {
-            var index = ProviderSources.SOURCES.indexOf(entry.source)
-            labels[0] = i18n("Config: %1", index >= 0 ? page.sourceLabels[index] : entry.source)
-        }
+        if (entry && !page.storesSources)
+            labels[0] = i18n("Config: %1", page.sourceLabel(entry.source))
         return labels
     }
 
@@ -270,17 +282,20 @@ KCM.SimpleKCM {
 
                 QQC2.ComboBox {
                     id: sourceCombo
-                    enabled: page.enabledList().indexOf(row.modelData) >= 0
+                    readonly property var choices: page.sourceChoices(row.modelData)
+                    // Nothing to pick for a provider that only has Auto.
+                    enabled: page.enabledList().indexOf(row.modelData) >= 0 && choices.length > 1
                     model: page.sourceModel(row.modelData)
                     Accessible.name: i18n("Data source for %1", page.providerName(row.modelData))
+                    // Also set again after a new model, which resets the index.
                     currentIndex: {
+                        sourceCombo.model
                         page.cfg_providerSources
-                        return Math.max(0, ProviderSources.SOURCES.indexOf(
+                        return Math.max(0, choices.indexOf(
                             ProviderSources.sourceFor(page.cfg_providerSources, row.modelData)))
                     }
                     onActivated: page.cfg_providerSources = ProviderSources.withSource(
-                        page.cfg_providerSources, row.modelData,
-                        ProviderSources.SOURCES[currentIndex])
+                        page.cfg_providerSources, row.modelData, choices[currentIndex])
                 }
 
                 QQC2.ToolButton {

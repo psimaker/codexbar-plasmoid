@@ -6,8 +6,13 @@
 // is the CLI default.
 .pragma library
 
-var SOURCES = ["auto", "web", "cli", "oauth", "api"]
+var SOURCES = ["auto", "web", "cli", "oauth", "api", "statusline"]
 var DEFAULT_SOURCE = "auto"
+
+// The sources offered where config.json does not list a provider's own
+// (CodexBar CLI older than 0.83.0): every source but "statusline", which
+// came with CodexBar 0.87.0 and is offered only where it is listed.
+var UNLISTED_SOURCES = ["auto", "web", "cli", "oauth", "api"]
 
 function isValidSource(source) {
     return SOURCES.indexOf(source) >= 0
@@ -57,6 +62,18 @@ function withSource(raw, id, source) {
     else
         map[id] = source
     return serialize(map)
+}
+
+// The sources to offer for a provider, in SOURCES order: "auto" and the
+// ones `modes` lists (its sourceModes from config.json, CodexBar CLI 0.83.0
+// or newer), or UNLISTED_SOURCES without a list. `current`, the provider's
+// source now, stays offered when the list leaves it out, so a source the
+// provider no longer supports still shows until another one is picked.
+function choices(modes, current) {
+    var listed = Array.isArray(modes) && modes.length > 0 ? modes : UNLISTED_SOURCES
+    return SOURCES.filter(function (source) {
+        return source === DEFAULT_SOURCE || source === current || listed.indexOf(source) >= 0
+    })
 }
 
 // Extra CLI arguments for one provider ("" for the CLI default).

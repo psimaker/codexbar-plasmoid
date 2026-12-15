@@ -5,10 +5,12 @@
 .pragma library
 
 // Outputs of `config providers --json` and `config dump --json` as
-// [{ id, name, enabled, defaultEnabled, source }] in the CLI's order, or null
-// when the first is no provider list: not JSON, not an array, no provider in
-// it, or an error entry such as the one the CLI prints for a config.json it
-// cannot decode. A dump that cannot be read leaves every source at "auto".
+// [{ id, name, enabled, defaultEnabled, source, sourceModes }] in the CLI's
+// order, or null when the first is no provider list: not JSON, not an array,
+// no provider in it, or an error entry such as the one the CLI prints for a
+// config.json it cannot decode. A dump that cannot be read leaves every
+// source at "auto". sourceModes, the sources CodexBar supports for the
+// provider, is only there when the CLI lists them (CodexBar 0.83.0).
 function parse(providersJson, dumpJson, toCliId) {
     var list = null
     try {
@@ -37,15 +39,35 @@ function parse(providersJson, dumpJson, toCliId) {
             return null
         if (!p || typeof p.provider !== "string" || p.provider === "")
             continue
-        out.push({
+        var entry = {
             id: toCliId(p.provider),
             name: typeof p.displayName === "string" && p.displayName !== "" ? p.displayName : p.provider,
             enabled: p.enabled === true,
             defaultEnabled: p.defaultEnabled === true,
             source: sources[p.provider] || "auto"
-        })
+        }
+        var modes = sourceModes(p)
+        if (modes !== null)
+            entry.sourceModes = modes
+        out.push(entry)
     }
     return out.length > 0 ? out : null
+}
+
+// The sources CodexBar supports for a provider of `config providers --json`
+// (authentication.sourceModes), or null when it lists none.
+function sourceModes(p) {
+    var modes = p.authentication && p.authentication.sourceModes
+    if (!Array.isArray(modes))
+        return null
+    modes = modes.filter(function (mode) { return typeof mode === "string" && mode !== "" })
+    return modes.length > 0 ? modes : null
+}
+
+// Whether config.json allows `source` for the provider of `entry`: it lists
+// that source, or no sources at all.
+function supportsSource(entry, source) {
+    return !Array.isArray(entry.sourceModes) || entry.sourceModes.indexOf(source) >= 0
 }
 
 function enabledIds(list) {
@@ -91,7 +113,7 @@ function changes(list, wanted) {
 
 // Data sources the widget offers besides "auto" (ProviderSources.SOURCES).
 // A stored source it does not know stays until another one is picked.
-var SETTABLE_SOURCES = ["web", "cli", "oauth", "api"]
+var SETTABLE_SOURCES = ["web", "cli", "oauth", "api", "statusline"]
 
 // The sources config.json stores, as { id: source } without "auto" and
 // without sources the widget does not know: what the settings page mirrors
@@ -123,14 +145,17 @@ function sourceChanges(list, wanted) {
 
 // The sources config.json stores after the widget's own choices (its
 // --source overrides) move there once: a provider without a stored source
-// takes the widget's, and a stored source wins.
+// takes the widget's, and a stored source wins. A source config.json does
+// not list for its provider stays behind: `config set-source` would reject
+// it, and the probes would fail with it.
 function migratedSources(list, widgetSources) {
     var out = storedSources(list)
     var own = widgetSources || {}
     for (var i = 0; i < (list || []).length; i++) {
-        var id = list[i].id
-        if (list[i].source === "auto" && own[id] !== undefined)
-            out[id] = own[id]
+        var entry = list[i]
+        var source = own[entry.id]
+        if (entry.source === "auto" && source !== undefined && supportsSource(entry, source))
+            out[entry.id] = source
     }
     return out
 }

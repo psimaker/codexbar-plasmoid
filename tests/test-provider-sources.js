@@ -42,6 +42,25 @@ assert.equal(lib.cliArguments("opencodego=api", "opencodego"), " --source api")
 assert.equal(lib.cliArguments("opencodego=api", "codex"), "")
 assert.equal(lib.cliArguments("", "codex"), "")
 
+// The sources offered for a provider: Auto and the ones config.json lists
+// for it, in the column's order. Without a list (CodexBar CLI older than
+// 0.83.0) every source but the status line, which CodexBar 0.87.0 lists for
+// Antigravity alone.
+assert.deepEqual(plain(lib.choices(["api", "auto"], "auto")), ["auto", "api"])
+assert.deepEqual(plain(lib.choices(["auto", "cli", "statusline"], "auto")), ["auto", "cli", "statusline"])
+assert.deepEqual(plain(lib.choices(["api", "auto", "cli", "oauth", "web"], "oauth")),
+    ["auto", "web", "cli", "oauth", "api"])
+assert.deepEqual(plain(lib.choices(["auto"], "auto")), ["auto"])
+assert.deepEqual(plain(lib.choices(null, "auto")), ["auto", "web", "cli", "oauth", "api"])
+assert.deepEqual(plain(lib.choices([], "auto")), ["auto", "web", "cli", "oauth", "api"])
+// a source the list leaves out stays offered while the provider has it
+assert.deepEqual(plain(lib.choices(["api", "auto"], "web")), ["auto", "web", "api"])
+// sources the widget does not know are not offered
+assert.deepEqual(plain(lib.choices(["auto", "localprobe"], "localprobe")), ["auto"])
+// the status line is stored and passed on like any other source
+assert.equal(lib.withSource("", "antigravity", "statusline"), "antigravity=statusline")
+assert.equal(lib.cliArguments("antigravity=statusline", "antigravity"), " --source statusline")
+
 // A page that stays open follows sources changed underneath it, except the
 // ones it changed itself.
 // nothing changed on the page: take the settings' sources
