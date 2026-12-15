@@ -6,13 +6,13 @@
 .pragma library
 
 var PROVIDERS = {
-    // Order follows `codexbar usage --help` (CodexBar 0.85.0).
+    // Order follows `codexbar usage --help` (CodexBar 0.87.0).
     "codex":        { name: "Codex",              color: "#49A3B0", dashboard: "https://chatgpt.com/settings/usage?tab=overview", status: "https://status.openai.com/", icon: "ProviderIcon-codex.svg", critter: "codex" },
     "openai":       { name: "OpenAI",             color: "#0F826E", dashboard: "https://platform.openai.com/usage", status: "https://status.openai.com", icon: "ProviderIcon-codex.svg" },
     "azure-openai": { name: "Azure OpenAI",       color: "#0078D4", dashboard: "https://ai.azure.com", status: "https://azure.status.microsoft/en-us/status", icon: "ProviderIcon-codex.svg" },
     "claude":       { name: "Claude",             color: "#CC7C5E", dashboard: "https://platform.claude.com/usage", status: "https://status.claude.com/", icon: "ProviderIcon-claude.svg", critter: "claude" },
     "clinepass":    { name: "ClinePass",          color: "#5487C8", dashboard: "https://app.cline.bot/dashboard/subscription?personal=true", status: "", icon: "ProviderIcon-clinepass.svg", minCli: "0.44.0" },
-    "cursor":       { name: "Cursor",             color: "#F54E00", dashboard: "https://cursor.com/dashboard?tab=usage", status: "https://status.cursor.com", icon: "ProviderIcon-cursor.svg" },
+    "cursor":       { name: "Grok Build",         color: "#F54E00", dashboard: "https://cursor.com/dashboard?tab=usage", status: "https://status.cursor.com", icon: "ProviderIcon-cursor.svg" },
     "opencode":     { name: "OpenCode",           color: "#3B82F6", dashboard: "https://opencode.ai/auth", status: "", icon: "ProviderIcon-opencode.svg" },
     "opencodego":   { name: "OpenCode Go",        color: "#3B82F6", dashboard: "https://opencode.ai/auth", status: "", icon: "ProviderIcon-opencodego.svg" },
     "alibaba-coding-plan": { name: "Alibaba Coding Plan", color: "#FF6A00", dashboard: "https://modelstudio.console.alibabacloud.com/ap-southeast-1/?tab=coding-plan#/efm/coding_plan", status: "https://status.aliyun.com", icon: "ProviderIcon-alibaba.svg" },
@@ -121,7 +121,8 @@ var PROVIDERS = {
     "siliconflow":  { name: "SiliconFlow",        color: "#6E29F5", dashboard: "https://cloud.siliconflow.cn", status: "", icon: "ProviderIcon-siliconflow.svg", minCli: "0.84.0" },
     "tripo":        { name: "Tripo",              color: "#F8CF00", dashboard: "https://developers.tripo3d.ai/en/billing", status: "https://tripo3d.statuspage.io", icon: "ProviderIcon-tripo.svg", minCli: "0.84.0" },
     "googledeveloper": { name: "Google Developer Program", color: "#5B8DEF", dashboard: "https://me.developers.google.com/benefits", status: "", icon: "ProviderIcon-googledeveloper.svg", minCli: "0.85.0" },
-    "trustedrouter": { name: "TrustedRouter",      color: "#A9CDB9", dashboard: "https://trustedrouter.com/console", status: "", icon: "ProviderIcon-trustedrouter.svg", minCli: "0.85.0" }
+    "trustedrouter": { name: "TrustedRouter",      color: "#A9CDB9", dashboard: "https://trustedrouter.com/console", status: "", icon: "ProviderIcon-trustedrouter.svg", minCli: "0.85.0" },
+    "morse":        { name: "Morse",              color: "#44566B", dashboard: "https://console.trymorse.ai", status: "", icon: "ProviderIcon-morse.svg", minCli: "0.86.0" }
 }
 
 // Providers whose local logs the `codexbar cost` command can price.
@@ -134,8 +135,8 @@ var COST_PROVIDERS = ["claude", "codex"]
 var DETAIL_BACKED_WINDOWS = [
     "abacusai", "abliteration", "aixy", "bifrost", "chutes", "claudeplatform",
     "deepinfra", "deepseek", "googledeveloper", "kilo", "llmman", "litellm",
-    "longcat", "manus", "mimo", "mistral", "neuralwatt", "perplexity", "qoder",
-    "raycast", "trustedrouter", "v0", "warp", "workbuddy"
+    "longcat", "manus", "mimo", "mistral", "morse", "neuralwatt", "perplexity",
+    "qoder", "raycast", "trustedrouter", "v0", "warp", "workbuddy"
 ]
 
 function isDetailBacked(id) {
@@ -145,7 +146,7 @@ function isDetailBacked(id) {
 // Providers whose usage bars upstream draws in the text color rather than
 // the brand color (progressColorStyle: .label in their descriptors): white,
 // black or pale brands that would vanish on a light or a dark theme.
-var LABEL_COLORED_BARS = ["abliteration", "elevenlabs", "opendesign", "soniox", "trustedrouter", "vercel"]
+var LABEL_COLORED_BARS = ["abliteration", "elevenlabs", "morse", "opendesign", "soniox", "trustedrouter", "vercel"]
 
 // The fill of a provider's usage bars, like upstream's menu card: the brand
 // color, the text color for LABEL_COLORED_BARS, and staleColor while the bars
