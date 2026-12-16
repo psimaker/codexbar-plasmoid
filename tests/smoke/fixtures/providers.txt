@@ -5,3 +5,4 @@ groq groqcloud Groq
 trustedrouter trustedrouter TrustedRouter
 replicate replicate Replicate
 myplugin myplugin My Plugin
+morse morse Morse

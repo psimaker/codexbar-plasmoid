@@ -106,14 +106,16 @@ render panel-vertical "$(package vertical "$three" showPercentInPanel=true showR
     separateIcons=true)" 160x520 -c org.kde.panel -f vertical -l leftedge
 expect_extent panel-vertical width 40 120 160x460+0+0
 # Balances in the panel label (#73): Replicate reports no quota window, so it
-# shows its balance instead of "–", and Claude's override asks for its extra
-# usage balance instead of the percentage. Codex keeps its percentage.
-balances=(enabledProviders=codex,claude,replicate showPercentInPanel=true
+# shows its balance instead of "–", and so does Morse, whose key without a
+# spend limit has its balance only in a detail row. Claude's override asks
+# for its extra usage balance instead of the percentage. Codex keeps its
+# percentage.
+balances=(enabledProviders=codex,claude,replicate,morse showPercentInPanel=true
     'providerOverrides={"claude":{"panelValue":"balance"}}')
-config_state="codex claude replicate" render panel-balance "$(package balance-panel "${balances[@]}" \
+config_state="codex claude replicate morse" render panel-balance "$(package balance-panel "${balances[@]}" \
     panelDisplayMode=logos)" 640x140 "${panel[@]}"
 expect_extent panel-balance height 16 40 640x88+0+0
-config_state="codex claude replicate" render panel-balance-vertical "$(package balance-vertical \
+config_state="codex claude replicate morse" render panel-balance-vertical "$(package balance-vertical \
     "${balances[@]}" separateIcons=true)" 160x520 -c org.kde.panel -f vertical -l leftedge
 expect_extent panel-balance-vertical width 40 160 160x460+0+0
 # A provider whose refresh fails gets a warning emblem on its panel icon
