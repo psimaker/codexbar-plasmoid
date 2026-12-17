@@ -93,6 +93,13 @@ class LocalizationTests(unittest.TestCase):
             source = run_command("msgunfmt", str(catalog)).stdout
         for text in (
             'msgstr "Сессия"',
+            'msgstr "Сброс через %1"',
+            'msgstr "По графику"',
+            'msgstr "Продержится до сброса"',
+            'msgstr "Темп: %1 · %2"',
+            'msgstr "д"',
+            'msgstr "ч"',
+            'msgstr "м"',
             'msgstr "Провайдеры"',
             'msgstr "Настройки…"',
             'msgstr "Обновить"',

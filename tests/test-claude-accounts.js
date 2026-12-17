@@ -32,6 +32,29 @@ function row(fields) {
     return Object.assign({ active: false, usageStatus: "ok" }, fields)
 }
 
+// The English presentation from the QML text layer, kept here so adapter
+// statuses are compared against their exact pre-localization wording.
+function statusText(account) {
+    const state = lib.statusState(account)
+    switch (state.kind) {
+    case "none": return ""
+    case "noUsageWindows": return "No usage windows reported."
+    case "tokenExpiredAdapter": return "Token expired. Refresh it with the account adapter."
+    case "tokenExpiredSwitch": return "Token expired. Switch to this account to refresh it."
+    case "foreignCredentialAdapter":
+        return "The stored credential belongs to another account. Repair it with the account adapter."
+    case "foreignCredentialSwitch":
+        return "The stored credential belongs to another account. Switch to this account to repair it."
+    case "reloginRequired":
+        return "The stored login is no longer valid. Re-login with the adapter to restore this account."
+    case "apiKey": return "API-key account; subscription usage is unavailable."
+    case "keychainUnavailable": return "The adapter could not read this account's Keychain entry."
+    case "noCredentials": return "No stored credentials for this account slot."
+    case "unavailable": return "Usage fetch failed."
+    default: return `Unrecognized Claude account adapter status: ${state.status}`
+    }
+}
+
 // A read-only adapter: supportsAccountSwitching false, aliases for a shared
 // email, a window left out when it has no data, and a rate-limited account
 // served from last-good.
@@ -66,11 +89,11 @@ function row(fields) {
     assert.equal(second.fiveHour.usedPercent, 100)
     assert.equal(second.sevenDay.usedPercent, 71)
     assert.equal(second.usageMeasuredAt, Date.parse("2026-11-27T11:30:00Z"))
-    assert.equal(lib.statusError(second), "Usage fetch failed.")
+    assert.equal(statusText(second), "Usage fetch failed.")
 
     // no account offers a switch, and the hints do not point to one
     assert.equal(parsed.value.accounts.some(a => lib.canActivate(a)), false)
-    assert.equal(lib.statusError(third), "Token expired. Refresh it with the account adapter.")
+    assert.equal(statusText(third), "Token expired. Refresh it with the account adapter.")
 }
 
 // supportsAccountSwitching: absent means true; anything but a boolean is
@@ -82,7 +105,7 @@ function row(fields) {
     })
     assert.equal(parsed.value.supportsAccountSwitching, true)
     assert.equal(lib.canActivate(parsed.value.accounts[1]), true)
-    assert.equal(lib.statusError(parsed.value.accounts[1]), "Token expired. Switch to this account to refresh it.")
+    assert.equal(statusText(parsed.value.accounts[1]), "Token expired. Switch to this account to refresh it.")
     for (const value of [null, 0, 1, "false", [], {}]) {
         const bad = list({ schemaVersion: 1, activeAccountNumber: null, supportsAccountSwitching: value, accounts: [] })
         assert.equal(bad.ok, false, JSON.stringify(value))
@@ -152,7 +175,7 @@ assert.deepEqual(labels([row({ number: 1, email: "shared@example.com", organizat
     assert.equal(a.sevenDay.usedPercent, 12)
     assert.equal(a.sevenDay.resetsAt, null)
     assert.equal(b.fiveHour, null)
-    assert.equal(lib.statusError(b), "No usage windows reported.")
+    assert.equal(statusText(b), "No usage windows reported.")
 }
 
 // unknown fields anywhere are ignored

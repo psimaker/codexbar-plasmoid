@@ -464,26 +464,31 @@ function showsCostFallback(providerId, cost) {
     }
 }
 
-// "Resets in 3h 53m" / "Resets in 3d 20h" — like the original menu rows.
+// Reset state for the QML presentation layer. The CLI's resetDescription is
+// external text and is returned verbatim; all other text is localized in QML.
 // Falls back to the CLI's resetDescription when no exact timestamp exists,
 // except for detail-backed windows, whose description is no reset time.
-function resetText(win, nowMs, detailBacked) {
-    if (!win) return ""
+function resetState(win, nowMs, detailBacked) {
+    if (!win) return { kind: "none" }
     if (win.resetsAt) {
         var t = Date.parse(win.resetsAt)
         if (!isNaN(t)) {
             var s = Math.floor((t - nowMs) / 1000)
-            if (s <= 0) return "Resets now"
-            return "Resets in " + duration(s)
+            if (s <= 0) return { kind: "now" }
+            return { kind: "duration", seconds: s }
         }
     }
     if (detailBacked === true)
-        return ""
+        return { kind: "none" }
     if (win.resetDescription) {
         var desc = win.resetDescription.trim()
-        return desc.toLowerCase().indexOf("reset") === 0 ? desc : "Resets " + desc
+        return {
+            kind: "external",
+            text: desc,
+            prefixReset: desc.toLowerCase().indexOf("reset") !== 0
+        }
     }
-    return ""
+    return { kind: "none" }
 }
 
 // The detail line of a detail-backed provider's window, such as
@@ -494,43 +499,41 @@ function windowDetail(win, providerId) {
     return win.resetDescription.trim()
 }
 
-function duration(s) {
-    // round remaining time UP to whole minutes and drop zero sub-units,
-    // matching the upstream UsageFormatter
+function durationState(s) {
+    // Round remaining time UP to whole minutes and drop zero sub-units,
+    // matching the upstream UsageFormatter.
     var totalMin = Math.max(1, Math.ceil(s / 60))
     var d = Math.floor(totalMin / 1440)
     var h = Math.floor((totalMin % 1440) / 60)
     var m = totalMin % 60
-    if (d > 0) return h > 0 ? d + "d " + h + "h" : d + "d"
-    if (h > 0) return m > 0 ? h + "h " + m + "m" : h + "h"
-    return m + "m"
+    return { days: d, hours: h, minutes: m }
 }
 
-function updatedText(isoDate, nowMs) {
-    if (!isoDate) return ""
+function updatedState(isoDate, nowMs) {
+    if (!isoDate) return { kind: "none" }
     var t = Date.parse(isoDate)
-    if (isNaN(t)) return ""
+    if (isNaN(t)) return { kind: "none" }
     // clamp future timestamps (clock skew) to "just now"
     var s = Math.max(0, Math.floor((nowMs - t) / 1000))
-    if (s < 90) return "Updated just now"
-    if (s < 3600) return "Updated " + Math.floor(s / 60) + "m ago"
-    if (s < 86400) return "Updated " + Math.floor(s / 3600) + "h ago"
-    return "Updated " + Math.floor(s / 86400) + "d ago"
+    if (s < 90) return { kind: "justNow" }
+    if (s < 3600) return { kind: "minutes", value: Math.floor(s / 60) }
+    if (s < 86400) return { kind: "hours", value: Math.floor(s / 3600) }
+    return { kind: "days", value: Math.floor(s / 86400) }
 }
 
 // Why a provider's numbers may be out of date, for the panel's warning
 // emblem and the tooltip (#74): the CLI's error when its last refresh failed,
-// else the age of data fetched longer than maxAgeMs ago. "" while the data is
-// current, and before the provider's first answer, so starting up shows no
+// else the age of data fetched longer than maxAgeMs ago. null while the data
+// is current, and before the provider's first answer, so starting up shows no
 // warning. data is the provider's entry in the widget's usageData.
-function staleReason(data, maxAgeMs, nowMs) {
+function staleReasonState(data, maxAgeMs, nowMs) {
     if (!data || !data.fetchedAt)
-        return ""
+        return null
     if (typeof data.error === "string" && data.error.trim() !== "")
-        return data.error.trim()
+        return { kind: "external", text: data.error.trim() }
     if (nowMs - data.fetchedAt > maxAgeMs)
-        return updatedText(new Date(data.fetchedAt).toISOString(), nowMs)
-    return ""
+        return { kind: "age", state: updatedState(new Date(data.fetchedAt).toISOString(), nowMs) }
+    return null
 }
 
 // --- rate-window helpers (synthetic placeholders, unknown usage) ---
@@ -624,15 +627,15 @@ function windowUsageKnown(w) {
         && isFinite(w.usedPercent)
 }
 
-// Time until the reset of the window behind a panel percentage ("3h 50m"),
-// or "" when it has no reset time in the future.
-function panelCountdown(pick, nowMs) {
+// Time until the reset of the window behind a panel percentage. `kind` is
+// "duration" with seconds, or "none" when there is no future reset time.
+function panelCountdownState(pick, nowMs) {
     if (!pick || !pick.window || !pick.window.resetsAt)
-        return ""
+        return { kind: "none" }
     var t = Date.parse(pick.window.resetsAt)
     if (isNaN(t) || t - nowMs < 1000)
-        return ""
-    return duration(Math.floor((t - nowMs) / 1000))
+        return { kind: "none" }
+    return { kind: "duration", seconds: Math.floor((t - nowMs) / 1000) }
 }
 
 function remainingPick(w) {
@@ -709,58 +712,98 @@ function slotPace(entry, slot) {
     return pace && typeof pace === "object" ? pace : null
 }
 
-// Menu pace line, matching CodexBarCore UsagePace / UsagePaceText. Without
-// the CLI's pre-computed `pace` payload (Kimi, extra rate windows, Claude
-// accounts), reproduce that logic for any window of known duration without
-// rounding the values used in the projection.
-function paceLine(pace, win, windowMinutes, nowMs, providerId) {
-    if (pace && pace.summary) {
+function structuredPace(pace) {
+    if (!pace || typeof pace !== "object" || typeof pace.stage !== "string"
+            || typeof pace.deltaPercent !== "number" || !isFinite(pace.deltaPercent))
+        return null
+    var delta = pace.deltaPercent
+    var deltaMagnitude = Math.round(Math.abs(delta))
+    var normalized = pace.stage.toLowerCase().replace(/[^a-z]/g, "")
+    var left
+    if (normalized === "onpace" || deltaMagnitude === 0) {
+        left = { kind: "onPace" }
+    } else if (normalized === "ahead" || normalized === "aheadofpace") {
+        left = { kind: "deficit", percent: deltaMagnitude }
+    } else if (normalized === "behind" || normalized === "behindpace") {
+        left = { kind: "reserve", percent: deltaMagnitude }
+    } else {
+        return null
+    }
+    var right
+    if (typeof pace.willLastToReset === "boolean" && pace.willLastToReset) {
+        right = { kind: "lastsUntilReset" }
+    } else if (typeof pace.etaSeconds === "number" && isFinite(pace.etaSeconds) && pace.etaSeconds > 0) {
+        right = { kind: "runsOutIn", seconds: pace.etaSeconds }
+    } else if (typeof pace.willLastToReset === "boolean" && !pace.willLastToReset) {
+        return null
+    } else {
+        right = null
+    }
+    return { kind: "local", left: left, right: right }
+}
+
+// Pace state for the QML presentation layer. A structured CLI payload wins.
+// For older CLI versions, the summary is retained as external payload instead
+// of being parsed into translated labels; its legacy "Expected" segment is
+// filtered away so the existing English presentation stays unchanged.
+function paceState(pace, win, windowMinutes, nowMs, providerId) {
+    var structured = structuredPace(pace)
+    if (structured)
+        return structured
+    if (pace && typeof pace.summary === "string") {
         var parts = pace.summary.split("|").map(function (p) { return p.trim() })
         var keep = parts.filter(function (p) { return p.indexOf("Expected") !== 0 })
-        if (keep.length > 0) return "Pace: " + keep.join(" · ")
+        if (keep.length > 0)
+            return { kind: "external", text: keep.join(" · ") }
     }
     if (!(windowMinutes > 0) || !windowUsageKnown(win) || !win.resetsAt)
-        return ""
+        return { kind: "none" }
 
     var resetMs = Date.parse(win.resetsAt)
     var durationMs = windowMinutes * 60 * 1000
     var timeUntilReset = resetMs - nowMs
     if (isNaN(resetMs) || timeUntilReset <= 0 || timeUntilReset > durationMs)
-        return ""
+        return { kind: "none" }
 
     var elapsed = Math.max(0, Math.min(durationMs, durationMs - timeUntilReset))
     var actual = Math.max(0, Math.min(100, Number(win.usedPercent)))
     if (elapsed === 0 && actual > 0)
-        return ""
+        return { kind: "none" }
     var expected = (elapsed / durationMs) * 100
     // CodexBarCore hides pace until enough of the window has elapsed.
     if (expected < 3 && actual < 100)
-        return ""
+        return { kind: "none" }
     var delta = actual - expected
     var deltaDisplay = Math.round(Math.abs(delta))
     var left = (Math.abs(delta) <= 2 || deltaDisplay === 0)
-        ? "On pace"
-        : deltaDisplay + "% " + (delta > 0 ? "in deficit" : "in reserve")
+        ? { kind: "onPace" }
+        : { kind: delta > 0 ? "deficit" : "reserve", percent: deltaDisplay }
 
-    var right = ""
+    var right = null
     if (actual >= 100) {
-        right = "Runs out now"
+        right = { kind: "runsOutNow" }
     } else if (elapsed > 0 && actual > 0) {
         var etaMs = (100 - actual) / (actual / elapsed)
-        right = etaMs >= timeUntilReset ? "Lasts until reset"
-                                         : "Runs out in " + duration(Math.ceil(etaMs / 1000))
+        right = etaMs >= timeUntilReset ? { kind: "lastsUntilReset" }
+                                        : { kind: "runsOutIn", seconds: Math.ceil(etaMs / 1000) }
     } else if (elapsed > 0 && actual === 0) {
-        right = "Lasts until reset"
+        right = { kind: "lastsUntilReset" }
     }
-    return "Pace: " + left + (right !== "" ? " · " + right : "")
+    return { kind: "local", left: left, right: right }
 }
 
-// Section title for a rate window ("Session", "Weekly", "Monthly", or a custom title)
-function windowTitle(windowMinutes, fallback) {
-    if (windowMinutes === 300) return "Session"
-    if (windowMinutes === 10080) return "Weekly"
-    if (isMonthly(windowMinutes)) return "Monthly"
-    return fallback
+function titleState(kind, text) {
+    if (typeof text === "string" && text !== "")
+        return { kind: "external", text: text }
+    return { kind: kind }
+}
+
+// Section title state for a rate window; QML translates the stable own labels.
+function windowTitleState(windowMinutes, fallbackKind) {
+    if (windowMinutes === 300) return titleState("session", "")
+    if (windowMinutes === 10080) return titleState("weekly", "")
+    if (isMonthly(windowMinutes)) return titleState("monthly", "")
+    return { kind: fallbackKind }
 }
 
 // Whether the merged panel meter is stale. It shows, for each of `sources`,
@@ -813,19 +856,25 @@ function windowLabel(labels, slot, providerId) {
     return label
 }
 
-// Card title for a slot window: CodexBar's name for it (windowLabel), else
-// one from its duration or slot. Antigravity's slots are model families
-// (CodexBarCore's session/weekly labels for it), not time windows.
-function slotTitle(providerId, slot, windowMinutes, label) {
+// Card title state for a slot window: CodexBar's own name for it
+// (windowLabel), else one from its duration or slot. Antigravity's slots are
+// model families (CodexBarCore's session/weekly labels for it), not time
+// windows.
+function slotTitleState(providerId, slot, windowMinutes, label) {
     if (typeof label === "string" && label !== "")
-        return label
+        return titleState("external", label)
     if (providerId === "antigravity") {
-        if (slot === "primary") return "Gemini Models"
-        if (slot === "secondary") return "Claude and GPT"
+        if (slot === "primary") return titleState("antigravityGemini", "")
+        if (slot === "secondary") return titleState("antigravityClaudeGpt", "")
     }
-    var fallback = slot === "primary" ? "Session"
-                 : slot === "secondary" ? "Weekly" : "Monthly"
-    return windowTitle(windowMinutes, fallback)
+    var fallbackKind = slot === "primary" ? "session"
+                 : slot === "secondary" ? "weekly" : "monthly"
+    return windowTitleState(windowMinutes, fallbackKind)
+}
+
+// Extra windows already carry titles from the CLI; show those as sent.
+function extraTitleState(title) {
+    return titleState("extra", title)
 }
 
 // The windows notifications watch, as the card lists them: [{ key, label,
@@ -842,8 +891,9 @@ function notificationWindows(usage, providerId, labels) {
             continue
         out.push({
             key: slots[i],
-            label: slotTitle(providerId, slots[i], effectiveWindowMinutes(w, providerId, slots[i]),
-                             windowLabel(labels, slots[i], providerId)),
+            label: slotTitleState(providerId, slots[i],
+                                  effectiveWindowMinutes(w, providerId, slots[i]),
+                                  windowLabel(labels, slots[i], providerId)),
             remaining: 100 - normalizedPercent(w.usedPercent),
             resetsAt: typeof w.resetsAt === "string" ? w.resetsAt : ""
         })
@@ -855,7 +905,7 @@ function notificationWindows(usage, providerId, labels) {
             continue
         out.push({
             key: "extra:" + (extras[j].id || extras[j].title || j),
-            label: extras[j].title || "Extra",
+            label: extraTitleState(extras[j].title),
             remaining: 100 - normalizedPercent(ew.usedPercent),
             resetsAt: typeof ew.resetsAt === "string" ? ew.resetsAt : ""
         })
