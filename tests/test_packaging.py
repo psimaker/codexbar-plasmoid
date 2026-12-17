@@ -10,6 +10,7 @@ import zipfile
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[1]
 PLUGIN_ID = "com.github.psimaker.codexbar"
+TRANSLATION_DOMAIN = f"plasma_applet_{PLUGIN_ID}"
 VERSION = "0.8.1"
 ARTIFACT_NAME = f"{PLUGIN_ID}-{VERSION}.plasmoid"
 
@@ -59,6 +60,7 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(metadata["KPackageStructure"], "Plasma/Applet")
         self.assertEqual(metadata["KPlugin"]["Id"], PLUGIN_ID)
         self.assertEqual(metadata["KPlugin"]["Version"], VERSION)
+        self.assertTrue(metadata["KPlugin"]["Description[ru]"])
         self.assertGreaterEqual(
             tuple(map(int, metadata["X-Plasma-API-Minimum-Version"].split("."))),
             (6, 0),
@@ -69,6 +71,10 @@ class PackagingTests(unittest.TestCase):
             names = archive.namelist()
         self.assertIn("metadata.json", names)
         self.assertIn("contents/ui/main.qml", names)
+        self.assertIn(
+            f"contents/locale/ru/LC_MESSAGES/{TRANSLATION_DOMAIN}.mo",
+            names,
+        )
         self.assertIn("LICENSE", names)
         self.assertTrue(all(name == "metadata.json" or name == "LICENSE"
                             or name.startswith("contents/") for name in names))

@@ -74,7 +74,15 @@ trap 'rm -rf -- "$tmp_dir"' EXIT
 package_root="$tmp_dir/package"
 mkdir -p "$package_root"
 
-if ! git archive --format=tar "$commit" -- metadata.json contents LICENSE \
+archive_paths=(metadata.json contents LICENSE)
+has_po=false
+if git cat-file -e "${commit}:po" 2>/dev/null \
+        && [[ "$(git cat-file -t "${commit}:po" 2>/dev/null)" == "tree" ]]; then
+    has_po=true
+    archive_paths+=(po)
+fi
+
+if ! git archive --format=tar "$commit" -- "${archive_paths[@]}" \
         | tar -xf - -C "$package_root"; then
     fail "could not extract required package files from Git ref: $ref"
 fi
@@ -147,6 +155,30 @@ mapfile -t values <"$metadata_values"
 [[ ${#values[@]} -eq 3 ]] || fail "metadata validation returned incomplete data"
 plugin_id="${values[0]}"
 version="${values[1]}"
+
+if [[ "$has_po" == true ]]; then
+    command -v msgfmt >/dev/null 2>&1 \
+        || fail "required tool is not available: msgfmt"
+    shopt -s nullglob
+    po_files=("$package_root/po"/*.po)
+    shopt -u nullglob
+    ((${#po_files[@]} > 0)) \
+        || fail "po/ exists but contains no .po translation catalogs"
+
+    translation_domain="plasma_applet_${plugin_id}"
+    for po_file in "${po_files[@]}"; do
+        language="${po_file##*/}"
+        language="${language%.po}"
+        [[ "$language" =~ ^[A-Za-z0-9_@.-]+$ ]] \
+            || fail "invalid translation language name: $language"
+        mo_dir="$package_root/contents/locale/$language/LC_MESSAGES"
+        mkdir -p "$mo_dir"
+        msgfmt --check --check-format \
+            -o "$mo_dir/$translation_domain.mo" "$po_file" \
+            || fail "invalid translation catalog: po/$language.po"
+    done
+    rm -rf "$package_root/po"
+fi
 
 dist_dir="$repo_root/dist"
 artifact_name="${plugin_id}-${version}.plasmoid"

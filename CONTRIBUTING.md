@@ -45,6 +45,14 @@ Logic that does not need QML lives in `contents/ui/code/*.js` and is tested with
 
 Display settings that a provider can override live in `contents/ui/code/providerOverrides.js`: add a `DEFINITIONS` entry (section, control, valid values), list the key in `SETTING_KEYS` (dialog order; unlisted keys are dropped on read) and add an `effective…` helper. The dialog builds its rows from that table; the translated label, option names and "Global: …" hint go in `contents/ui/ProviderOverridesDialog.qml`, the global value is passed in from `configProviders.qml`, and `CompactBar.qml` reads it per icon through a matching `…For(pid)` function. Any ticked override gives the provider its own panel icon.
 
+### Translations
+
+QML strings go through `i18n()` (`i18nc()` and `i18np()` for context and plurals) in the `plasma_applet_com.github.psimaker.codexbar` domain. `po/codexbar.pot` lists them and each `po/<language>.po` translates them; `scripts/build-plasmoid.sh` compiles the catalogs into the package's `contents/locale/`, so `kpackagetool6 -i .` from the checkout installs the widget without translations. The scripts and tests use gettext's tools (`xgettext`, `msgmerge`, `msgfmt`).
+
+- After adding or changing an `i18n()` string, run `scripts/i18n-extract.sh` and commit the updated `po/codexbar.pot`; `tests/test_i18n.py` fails while it lags behind the QML. Leave the `.po` files alone: strings a catalog lacks show in English until its translator updates it.
+- Translators update a catalog with `msgmerge --update --backup=none po/ru.po po/codexbar.pot` and translate the new and fuzzy entries; the test rejects untranslated and fuzzy ones in `po/ru.po`.
+- A new language starts with `msginit --no-translator -i po/codexbar.pot -l <code> -o po/<code>.po`; the build picks up every `.po` file.
+
 ### Syncing providers with upstream
 
 A daily workflow (`.github/workflows/upstream-check.yml`) compares the pinned list with the latest CodexBar CLI release and opens an issue labelled `upstream-sync` when providers were added or removed. `DRY_RUN=1 scripts/check-upstream-providers.sh` runs the same check locally.

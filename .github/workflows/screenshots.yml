@@ -28,7 +28,7 @@ jobs:
           pacman -Syu --noconfirm
           git plasma-sdk plasma-desktop libplasma plasma5support kirigami kcmutils ksvg
           breeze breeze-icons plasma-integration noto-fonts xorg-server-xvfb xorg-xwininfo imagemagick xdotool
-          python libfaketime
+          python libfaketime gettext
 
       - name: Check out repository
         uses: actions/checkout@v4

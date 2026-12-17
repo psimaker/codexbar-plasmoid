@@ -9,6 +9,28 @@ package() {
     shift
     mkdir -p "$dir"
     cp -r "$repo/metadata.json" "$repo/contents" "$dir/"
+    if compgen -G "$repo/po/*.po" >/dev/null; then
+        command -v msgfmt >/dev/null 2>&1 \
+            || { echo "msgfmt is required for translated smoke packages" >&2; return 1; }
+        local plugin_id translation_domain po_file language mo_dir
+        plugin_id="$(python3 - "$repo/metadata.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    print(json.load(handle)["KPlugin"]["Id"])
+PY
+)"
+        translation_domain="plasma_applet_$plugin_id"
+        for po_file in "$repo"/po/*.po; do
+            language="${po_file##*/}"
+            language="${language%.po}"
+            mo_dir="$dir/contents/locale/$language/LC_MESSAGES"
+            mkdir -p "$mo_dir"
+            msgfmt --check --check-format \
+                -o "$mo_dir/$translation_domain.mo" "$po_file"
+        done
+    fi
     local xml="$dir/contents/config/main.xml" pair key value
     for pair in "$@"; do
         key="${pair%%=*}"

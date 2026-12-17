@@ -10,6 +10,7 @@
         "Category": "System Information",
         "Description": "AI coding provider usage in your panel — a Plasma port of CodexBar",
         "Description[de]": "KI-Provider-Nutzungslimits im Panel — eine Plasma-Portierung von CodexBar",
+        "Description[ru]": "Использование лимитов AI-провайдеров прямо на панели — Plasma-порт CodexBar",
         "Icon": "view-statistics-symbolic",
         "Id": "com.github.psimaker.codexbar",
         "License": "MIT",
