@@ -20,6 +20,11 @@ jobs:
           git plasma-sdk plasma-desktop libplasma plasma5support kirigami kcmutils ksvg
           breeze breeze-icons noto-fonts xorg-server-xvfb xorg-xwininfo imagemagick xdotool gettext
 
+      # gettext ignores LANGUAGE in the image's C.UTF-8 locale, which the
+      # popup-ru scenario needs; en_US survives the image's NoExtract rules.
+      - name: Generate the en_US.UTF-8 locale
+        run: localedef -i en_US -f UTF-8 en_US.UTF-8
+
       - name: Check out repository
         uses: actions/checkout@v4
 

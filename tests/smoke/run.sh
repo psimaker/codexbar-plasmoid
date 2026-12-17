@@ -62,6 +62,37 @@ shoot() {
     magick "$out/$1.screen.png" -crop "${2}+0+0" +repage "$out/$1.png"
 }
 
+# installed NAME KEY=VALUE... installs the scenario package into
+# $XDG_DATA_HOME, where plasmoidviewer -a finds it by plugin id, and prints
+# that id; uninstall removes it again.
+installed() {
+    local pkg id
+    pkg="$(package "$@")"
+    id="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["KPlugin"]["Id"])' "$pkg/metadata.json")"
+    mkdir -p "$XDG_DATA_HOME/plasma/plasmoids"
+    rm -rf "${XDG_DATA_HOME:?}/plasma/plasmoids/$id"
+    cp -R "$pkg" "$XDG_DATA_HOME/plasma/plasmoids/$id"
+    echo "$id"
+}
+uninstall() {
+    rm -rf "${XDG_DATA_HOME:?}/plasma/plasmoids"
+}
+
+# expect_translated NAME ENGLISH CROP fails when NAME draws CROP like the
+# English render ENGLISH, as a popup whose catalog did not load does.
+expect_translated() {
+    local name="$1" english="$2" crop="$3" pixels
+    magick "$out/$name.png" -crop "$crop" +repage "$work/$name.crop.png"
+    magick "$out/$english.png" -crop "$crop" +repage "$work/$english.crop.png"
+    pixels="$(magick compare -metric AE -fuzz 10% "$work/$name.crop.png" "$work/$english.crop.png" null: 2>&1 || true)"
+    pixels="${pixels%% *}"
+    pixels="${pixels%%.*}"
+    if [[ ! "$pixels" =~ ^[0-9]+$ ]] || (( pixels < 200 )); then
+        echo "$name: $crop looks like $english (${pixels:-no} differing pixels), expected a translation" >&2
+        failed=1
+    fi
+}
+
 # render NAME PACKAGE WIDTHxHEIGHT [plasmoidviewer options...]; every run
 # starts from a fresh config.json where only Codex is enabled, or from the
 # mock's state in $config_state (space-separated) when that is set.
@@ -130,7 +161,16 @@ CODEXBAR_MOCK_CRASH=antigravity render panel-stale-merged "$(package stale-merge
 expect_extent panel-stale-merged height 16 40 640x88+0+0
 render popup "$(package popup "$three")" 560x860 -f planar
 render popup-used "$(package popup-used "$three" usageBarsShowUsed=true)" 560x860 -f planar
-LANGUAGE=ru render popup-ru "$(package popup-ru "$three")" 560x860 -f planar
+# The Russian catalog (#91) renders from an installed package, as in Plasma:
+# plasmoidviewer -a DIR registers contents/locale under the path instead of
+# the plugin id, and gettext ignores LANGUAGE in the C.UTF-8 locale.
+if ! grep -qiE '^en_US\.utf-?8$' < <(locale -a); then
+    echo "popup-ru needs the en_US.UTF-8 locale (localedef -i en_US -f UTF-8 en_US.UTF-8)" >&2
+    exit 1
+fi
+LANG=en_US.UTF-8 LANGUAGE=ru render popup-ru "$(installed popup-ru "$three")" 560x860 -f planar
+uninstall
+expect_translated popup-ru popup 340x160+16+358
 # A provider only config.json knows, such as a user plugin, still shows up.
 render popup-plugin "$(package plugin enabledProviders=codex,myplugin)" 560x860 -f planar
 expect_config codex myplugin

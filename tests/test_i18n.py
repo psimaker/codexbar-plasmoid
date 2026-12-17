@@ -24,6 +24,7 @@ def msgids_from_pot(path):
     result = run_command(
         "msgattrib",
         "--no-obsolete",
+        "--no-wrap",
         str(path),
     )
     return {
