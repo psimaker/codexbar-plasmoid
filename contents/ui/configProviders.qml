@@ -359,6 +359,8 @@ KCM.SimpleKCM {
         anchors.centerIn: parent
         width: Math.min(page.width - Kirigami.Units.gridUnit * 2, Kirigami.Units.gridUnit * 36)
         overrides: page.cfg_providerOverrides
+        availableWindows: Catalog.discoveredWindowsFor(
+            Plasmoid.configuration.discoveredWindows, settingsDialog.providerId)
         globals: ({
             panelDisplayMode: page.cfg_panelDisplayMode,
             showPercentInPanel: page.cfg_showPercentInPanel,
