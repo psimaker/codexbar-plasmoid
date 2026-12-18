@@ -23,6 +23,9 @@ QQC2.Dialog {
     // Provider id being edited, and its display name.
     property string providerId: ""
     property string providerName: ""
+    // Extra rate windows discovered at runtime for the active provider:
+    // [{ id, title }], offered after the automatic percentage sources.
+    property var availableWindows: []
     // Working state while open: key -> { custom: bool, value: var }.
     property var rows: ({})
 
@@ -177,21 +180,65 @@ QQC2.Dialog {
         return i18n("Show")
     }
 
+    // Named extra quota windows for the active provider, plus a saved id that
+    // is no longer reported so the picker can still show it.
+    function percentWindowOptions() {
+        var list = Array.isArray(dialog.availableWindows) ? dialog.availableWindows : []
+        var out = []
+        var seen = {}
+        for (var i = 0; i < list.length; i++) {
+            var item = list[i]
+            if (!item || typeof item.id !== "string" || typeof item.title !== "string")
+                continue
+            var id = item.id.trim()
+            var title = item.title.trim()
+            if (id === "" || title === "" || seen[id])
+                continue
+            seen[id] = true
+            out.push({ id: id, title: title })
+        }
+        var saved = ProviderOverrides.settingsFor(dialog.overrides, dialog.providerId).panelPercentSource
+        if (typeof saved === "string") {
+            var wanted = saved.trim()
+            if (wanted !== "" && !ProviderOverrides.isStandardPercentSource(wanted) && !seen[wanted]) {
+                seen[wanted] = true
+                out.push({ id: wanted, title: wanted })
+            }
+        }
+        return out
+    }
+
     function optionValues(key) {
         var def = ProviderOverrides.defFor(key)
         if (def === null || def.values === undefined)
             return []
-        return def.values
+        if (key !== "panelPercentSource")
+            return def.values
+        var values = def.values.slice()
+        var windows = dialog.percentWindowOptions()
+        for (var i = 0; i < windows.length; i++) {
+            if (values.indexOf(windows[i].id) < 0)
+                values.push(windows[i].id)
+        }
+        return values
     }
 
     function optionLabels(key) {
+        if (key === "panelPercentSource") {
+            var def = ProviderOverrides.defFor(key)
+            var labels = def.values.map(dialog.percentSourceLabel)
+            var windows = dialog.percentWindowOptions()
+            for (var i = 0; i < windows.length; i++) {
+                if (def.values.indexOf(windows[i].id) < 0)
+                    labels.push(windows[i].title)
+            }
+            return labels
+        }
         var values = dialog.optionValues(key)
         if (key === "panelDisplayMode")
             return values.map(dialog.displayModeLabel)
         if (key === "panelValue")
             return values.map(dialog.panelValueLabel)
-        if (key === "panelPercentSource")
-            return values.map(dialog.percentSourceLabel)
         if (key === "percentStyle")
             return values.map(dialog.percentStyleLabel)
         if (key === "middleClickAction" || key === "doubleClickAction")
@@ -313,7 +360,12 @@ QQC2.Dialog {
             raw, dialog.providerId, dialog.globals.panelPercentSource)
         var v = source === "weekly" ? dialog.previewSampleWeekly
             : source === "lowest" ? Math.min(dialog.previewSampleSession, dialog.previewSampleWeekly)
-            : dialog.previewSampleSession
+            : source === "session" ? dialog.previewSampleSession
+            : null
+        // A named window has no value in the sample preview; it would show
+        // "–" until the provider reports that window.
+        if (v === null)
+            return "–"
         if (ProviderOverrides.effectivePercentStyle(raw, dialog.providerId, dialog.globals.percentStyle) === "used")
             v = 100 - v
         if (ProviderOverrides.effectiveShowResetCountdown(raw, dialog.providerId, dialog.globals.showResetCountdown))
