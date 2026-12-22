@@ -5,6 +5,8 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git -C "$script_dir" rev-parse --show-toplevel 2>/dev/null)" \
     || { printf 'i18n-extract: the script must be run from a Git worktree\n' >&2; exit 1; }
 cd "$repo_root"
+# The *.qml globs below sort by locale; keep the catalog's order everywhere.
+export LC_ALL=C.UTF-8
 
 for tool in python3 xgettext; do
     command -v "$tool" >/dev/null 2>&1 \

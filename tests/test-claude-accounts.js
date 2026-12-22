@@ -4,6 +4,7 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 const vm = require("node:vm")
+const qmlText = require("./qml-text.js")
 
 const source = fs.readFileSync(
     path.join(__dirname, "..", "contents", "ui", "code", "claudeAccounts.js"),
@@ -32,27 +33,10 @@ function row(fields) {
     return Object.assign({ active: false, usageStatus: "ok" }, fields)
 }
 
-// The English presentation from the QML text layer, kept here so adapter
-// statuses are compared against their exact pre-localization wording.
+// main.qml's own wording of an adapter status
+const text = qmlText(["claudeStatusText"], {})
 function statusText(account) {
-    const state = lib.statusState(account)
-    switch (state.kind) {
-    case "none": return ""
-    case "noUsageWindows": return "No usage windows reported."
-    case "tokenExpiredAdapter": return "Token expired. Refresh it with the account adapter."
-    case "tokenExpiredSwitch": return "Token expired. Switch to this account to refresh it."
-    case "foreignCredentialAdapter":
-        return "The stored credential belongs to another account. Repair it with the account adapter."
-    case "foreignCredentialSwitch":
-        return "The stored credential belongs to another account. Switch to this account to repair it."
-    case "reloginRequired":
-        return "The stored login is no longer valid. Re-login with the adapter to restore this account."
-    case "apiKey": return "API-key account; subscription usage is unavailable."
-    case "keychainUnavailable": return "The adapter could not read this account's Keychain entry."
-    case "noCredentials": return "No stored credentials for this account slot."
-    case "unavailable": return "Usage fetch failed."
-    default: return `Unrecognized Claude account adapter status: ${state.status}`
-    }
+    return text.claudeStatusText(lib.statusState(account))
 }
 
 // A read-only adapter: supportsAccountSwitching false, aliases for a shared

@@ -349,15 +349,20 @@ PlasmoidItem {
         return Catalog.durationState(seconds)
     }
 
-    function durationText(seconds) {
+    // Reset times leave out the minutes next to whole days; pace lines keep
+    // them ("1d 5m"), as the CLI's do.
+    function durationText(seconds, keepMinutes) {
         var d = durationState(seconds)
         var dayUnit = i18nc("short duration unit", "d")
         var hourUnit = i18nc("short duration unit", "h")
         var minuteUnit = i18nc("short duration unit", "m")
-        if (d.days > 0)
-            return d.hours > 0
-                ? i18n("%1%2 %3%4", d.days, dayUnit, d.hours, hourUnit)
+        if (d.days > 0) {
+            if (d.hours > 0)
+                return i18n("%1%2 %3%4", d.days, dayUnit, d.hours, hourUnit)
+            return keepMinutes === true && d.minutes > 0
+                ? i18n("%1%2 %3%4", d.days, dayUnit, d.minutes, minuteUnit)
                 : i18n("%1%2", d.days, dayUnit)
+        }
         if (d.hours > 0)
             return d.minutes > 0
                 ? i18n("%1%2 %3%4", d.hours, hourUnit, d.minutes, minuteUnit)
@@ -414,7 +419,9 @@ PlasmoidItem {
             return i18n("Runs out now")
         if (right.kind === "lastsUntilReset")
             return i18n("Lasts until reset")
-        return i18n("Runs out in %1", durationText(right.seconds))
+        if (right.kind === "projectedEmptyIn")
+            return i18n("Projected empty in %1", durationText(right.seconds, true))
+        return i18n("Runs out in %1", durationText(right.seconds, true))
     }
 
     function paceText(state) {
@@ -424,6 +431,8 @@ PlasmoidItem {
             return i18n("Pace: %1", state.text)
         var left = paceLeftText(state.left)
         var right = paceRightText(state.right)
+        if (state.headroom)
+            right += " · " + i18n("%1× headroom", state.headroom)
         return right !== "" ? i18n("Pace: %1 · %2", left, right)
                             : i18n("Pace: %1", left)
     }
@@ -1083,9 +1092,9 @@ PlasmoidItem {
         if (event.kind === "failed")
             return i18n("Refresh failed: %1", event.error)
         if (event.kind === "low")
-            return i18n("%1: %2% left", event.label, event.remaining)
+            return i18n("%1: %2% left", windowLabelText(event.label), event.remaining)
         if (event.kind === "reset")
-            return i18n("%1 was reset: %2% left", event.label, event.remaining)
+            return i18n("%1 was reset: %2% left", windowLabelText(event.label), event.remaining)
         if (event.level === "none")
             return i18n("The service has recovered.")
         return row.statusText !== "" ? row.statusText : i18n("Service status: %1", event.level)

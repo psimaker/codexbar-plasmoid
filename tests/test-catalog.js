@@ -4,6 +4,7 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 const vm = require("node:vm")
+const qmlText = require("./qml-text.js")
 
 const source = fs.readFileSync(
     path.join(__dirname, "..", "contents", "ui", "code", "catalog.js"),
@@ -13,71 +14,24 @@ const catalog = {}
 vm.createContext(catalog)
 vm.runInContext(source, catalog, { filename: "catalog.js" })
 
-// The English presentation from the QML text layer, kept here so every state
-// is compared against the exact wording shipped before localization.
-function durationText(s) {
-    const d = catalog.durationState(s)
-    if (d.days > 0) return d.hours > 0 ? `${d.days}d ${d.hours}h` : `${d.days}d`
-    if (d.hours > 0) return d.minutes > 0 ? `${d.hours}h ${d.minutes}m` : `${d.hours}h`
-    return `${d.minutes}m`
-}
+const text = qmlText([
+    "durationState", "durationText", "updatedStateText", "resetStateText", "staleReasonText",
+    "paceLeftText", "paceRightText", "paceText", "windowLabelText", "notificationText",
+], { Catalog: catalog })
+const paceText = text.paceText
+const titleText = text.windowLabelText
 
-function updatedText(isoDate, nowMs) {
-    const state = catalog.updatedState(isoDate, nowMs)
-    if (state.kind === "none") return ""
-    if (state.kind === "justNow") return "Updated just now"
-    return `Updated ${state.value}${state.kind[0]} ago`
+function resetText(win, nowMs, detailBacked) {
+    return text.resetStateText(catalog.resetState(win, nowMs, detailBacked))
 }
 
 function staleReasonText(data, maxAgeMs, nowMs) {
-    const reason = catalog.staleReasonState(data, maxAgeMs, nowMs)
-    if (!reason) return ""
-    return reason.kind === "external"
-        ? reason.text
-        : updatedText(new Date(data.fetchedAt).toISOString(), nowMs)
+    return text.staleReasonText(catalog.staleReasonState(data, maxAgeMs, nowMs))
 }
 
 function countdownText(pick, nowMs) {
     const state = catalog.panelCountdownState(pick, nowMs)
-    return state.kind === "none" ? "" : durationText(state.seconds)
-}
-
-function paceText(state) {
-    if (state.kind === "none") return ""
-    if (state.kind === "external") return `Pace: ${state.text}`
-    const left = state.left.kind === "onPace"
-        ? "On pace"
-        : state.left.kind === "aheadOfPace"
-            ? "Ahead of pace"
-            : `${state.left.percent}% ${state.left.kind === "deficit" ? "in deficit" : "in reserve"}`
-    const right = !state.right
-        ? ""
-        : state.right.kind === "runsOutNow"
-            ? "Runs out now"
-            : state.right.kind === "lastsUntilReset"
-                ? "Lasts until reset"
-                : `Runs out in ${durationText(state.right.seconds)}`
-    return right ? `Pace: ${left} · ${right}` : `Pace: ${left}`
-}
-
-function titleText(state) {
-    const labels = {
-        session: "Session",
-        weekly: "Weekly",
-        monthly: "Monthly",
-        extra: "Extra",
-        antigravityGemini: "Gemini Models",
-        antigravityClaudeGpt: "Claude and GPT",
-    }
-    return state.kind === "external" ? state.text : labels[state.kind]
-}
-
-function resetText(win, nowMs, detailBacked) {
-    const state = catalog.resetState(win, nowMs, detailBacked)
-    if (state.kind === "none") return ""
-    if (state.kind === "now") return "Resets now"
-    if (state.kind === "duration") return `Resets in ${durationText(state.seconds)}`
-    return state.prefixReset ? `Resets ${state.text}` : state.text
+    return state.kind === "none" ? "" : text.durationText(state.seconds)
 }
 
 function notificationWindows(usage, providerId, labels) {
@@ -206,23 +160,46 @@ assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { 
 assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T18:00:00Z" }), 300, now, "codex")), "")
 assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T16:55:00Z" }), 300, now, "codex")), "")
 
-// A newer CLI supplies pace as structured data. The state carries only
-// semantics, and English output still uses the same stable labels.
-assert.equal(paceText(catalog.paceState({
-    stage: "onPace", deltaPercent: 0, willLastToReset: true,
-}, null, 300, now, "codex")), "Pace: On pace · Lasts until reset")
-assert.equal(paceText(catalog.paceState({
-    stage: "behind", deltaPercent: -4, willLastToReset: true,
-}, null, 300, now, "codex")), "Pace: 4% in reserve · Lasts until reset")
-assert.equal(paceText(catalog.paceState({
-    stage: "ahead", deltaPercent: 7, willLastToReset: false, etaSeconds: 3600,
-}, null, 300, now, "codex")), "Pace: 7% in deficit · Runs out in 1h")
-// An unknown stage is not hardcoded into a translation: the older summary
-// fallback still supplies the original external payload.
-assert.equal(paceText(catalog.paceState({
-    stage: "future-stage", deltaPercent: 4,
-    summary: "Future pace label | Expected 10% used",
-}, null, 300, now, "codex")), "Pace: Future pace label")
+// CodexBar's pace payload in each of its stages: the widget words it itself,
+// in English exactly as the CLI's summary does.
+for (const [stage, deltaPercent, left] of [
+    ["onTrack", -1, "On pace"],
+    ["slightlyAhead", 4, "4% in deficit"],
+    ["ahead", 9, "9% in deficit"],
+    ["farAhead", 31, "31% in deficit"],
+    ["slightlyBehind", -4, "4% in reserve"],
+    ["behind", -9, "9% in reserve"],
+    ["farBehind", -31, "31% in reserve"],
+]) {
+    for (const [right, fields] of [
+        ["", {}],
+        ["Lasts until reset", { willLastToReset: true }],
+        ["Lasts until reset | 1.5× headroom", { willLastToReset: true }],
+        ["Runs out in 2h 10m", { etaSeconds: 7800 }],
+        ["Runs out in 1d 5m", { etaSeconds: 86700 }],
+        ["Projected empty in 2h 10m", { etaSeconds: 7800 }],
+    ]) {
+        const summary = [left, "Expected 40% used", right].filter(Boolean).join(" | ")
+        const state = catalog.paceState(Object.assign(
+            { stage, deltaPercent, expectedUsedPercent: 40, willLastToReset: false, summary }, fields),
+            null, 300, now, "codex")
+        assert.equal(state.kind, "local", summary)
+        assert.equal(paceText(state), "Pace: " + summary.replace(" | Expected 40% used", "").replaceAll(" | ", " · "))
+    }
+}
+// What the widget cannot word stays the CLI's text: a new stage, a new part
+// of the summary, a window that is empty now.
+for (const [summary, fields] of [
+    ["Future pace | Expected 40% used | Lasts until reset", { stage: "future", willLastToReset: true }],
+    ["9% in deficit | Expected 40% used | Lasts until reset | New hint", { willLastToReset: true }],
+    ["9% in deficit | Expected 40% used | Projected empty now", { etaSeconds: 0 }],
+]) {
+    const state = catalog.paceState(Object.assign(
+        { stage: "ahead", deltaPercent: 9, expectedUsedPercent: 40, willLastToReset: false, summary }, fields),
+        null, 300, now, "codex")
+    assert.equal(state.kind, "external", summary)
+    assert.equal(paceText(state), "Pace: " + summary.replace(" | Expected 40% used", "").replaceAll(" | ", " · "))
+}
 
 // The CLI's pace payload belongs to the slot it is reported for, whatever the
 // window's duration (opencode-go paces its 5-hour, weekly and monthly slots).
@@ -510,6 +487,12 @@ assert.deepEqual(plain(notificationWindows(null, "codex")), [])
 assert.deepEqual(plain(notificationWindows(
     { primary: { usedPercent: 30, windowMinutes: 1440 }, secondary: { usedPercent: 10, windowMinutes: 1440 } },
     "copilot", { primary: "Premium", secondary: "Chat" }).map((w) => w.label)), ["Premium", "Chat"])
+
+// A notification names its window like the card does.
+const watched = catalog.notificationWindows(scoped, "claude")
+assert.equal(text.notificationText({ kind: "low", label: watched[0].label, remaining: 5 }, {}), "Session: 5% left")
+assert.equal(text.notificationText({ kind: "reset", label: watched[2].label, remaining: 100 }, {}),
+    "Fable only was reset: 100% left")
 
 // The balance a panel label shows (#73) is the first one the card lists.
 assert.equal(catalog.panelBalance("replicate",

@@ -712,34 +712,50 @@ function slotPace(entry, slot) {
     return pace && typeof pace === "object" ? pace : null
 }
 
+// CodexBar's pace stages (UsagePace.Stage) and how its summary words them.
+var PACE_STAGES = {
+    onTrack: "onPace",
+    slightlyAhead: "deficit", ahead: "deficit", farAhead: "deficit",
+    slightlyBehind: "reserve", behind: "reserve", farBehind: "reserve",
+}
+
+// The CLI's pace payload as states for QML to word, or null when it holds
+// something this version cannot word; the CLI's summary is shown then. Two
+// things are only in that summary ("left | Expected N% used | right"): a
+// session window is "Projected empty" where others "run out", and Codex may
+// get a headroom hint at the end.
 function structuredPace(pace) {
-    if (!pace || typeof pace !== "object" || typeof pace.stage !== "string"
-            || typeof pace.deltaPercent !== "number" || !isFinite(pace.deltaPercent))
+    if (!pace || typeof pace !== "object" || typeof pace.deltaPercent !== "number"
+            || !isFinite(pace.deltaPercent))
         return null
-    var delta = pace.deltaPercent
-    var deltaMagnitude = Math.round(Math.abs(delta))
-    var normalized = pace.stage.toLowerCase().replace(/[^a-z]/g, "")
-    var left
-    if (normalized === "onpace" || deltaMagnitude === 0) {
-        left = { kind: "onPace" }
-    } else if (normalized === "ahead" || normalized === "aheadofpace") {
-        left = { kind: "deficit", percent: deltaMagnitude }
-    } else if (normalized === "behind" || normalized === "behindpace") {
-        left = { kind: "reserve", percent: deltaMagnitude }
-    } else {
+    var stage = PACE_STAGES[pace.stage]
+    if (typeof stage !== "string")
         return null
-    }
-    var right
-    if (typeof pace.willLastToReset === "boolean" && pace.willLastToReset) {
+    var left = { kind: stage }
+    if (stage !== "onPace")
+        left.percent = Math.round(Math.abs(pace.deltaPercent))
+
+    var parts = typeof pace.summary === "string"
+        ? pace.summary.split("|").map(function (p) { return p.trim() }) : []
+    var right = null
+    if (pace.willLastToReset === true) {
         right = { kind: "lastsUntilReset" }
-    } else if (typeof pace.etaSeconds === "number" && isFinite(pace.etaSeconds) && pace.etaSeconds > 0) {
-        right = { kind: "runsOutIn", seconds: pace.etaSeconds }
-    } else if (typeof pace.willLastToReset === "boolean" && !pace.willLastToReset) {
-        return null
-    } else {
-        right = null
+    } else if (typeof pace.etaSeconds === "number" && isFinite(pace.etaSeconds)) {
+        if (pace.etaSeconds < 1)
+            return null
+        var session = parts.length > 2 && parts[2].indexOf("Projected empty") === 0
+        right = { kind: session ? "projectedEmptyIn" : "runsOutIn", seconds: pace.etaSeconds }
     }
-    return { kind: "local", left: left, right: right }
+    var state = { kind: "local", left: left, right: right }
+    var rest = parts.slice(right === null ? 2 : 3)
+    if (rest.length > 0) {
+        var headroom = right !== null && rest.length === 1
+            ? /^([\d.]+)× headroom$/.exec(rest[0]) : null
+        if (headroom === null)
+            return null
+        state.headroom = headroom[1]
+    }
+    return state
 }
 
 // Pace state for the QML presentation layer. A structured CLI payload wins.
