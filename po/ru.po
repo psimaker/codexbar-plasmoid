@@ -7,9 +7,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: plasma_applet_com.github.psimaker.codexbar 0.8.1\n"
+"Project-Id-Version: plasma_applet_com.github.psimaker.codexbar 0.9.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 07:53+0100\n"
+"POT-Creation-Date: 2026-12-22 08:17+0100\n"
 "PO-Revision-Date: 2026-12-17 00:00+0300\n"
 "Last-Translator: Artem Baleevskih <catsemaofficial@gmail.com>\n"
 "Language-Team: Russian\n"
@@ -261,16 +261,16 @@ msgstr "Не удалось сохранить выбор провайдеров
 msgid "Dismiss"
 msgstr "Закрыть"
 
-#: contents/ui/FullView.qml:380 contents/ui/ProviderOverridesDialog.qml:140
-#: contents/ui/configGeneral.qml:40 contents/ui/main.qml:1301
+#: contents/ui/FullView.qml:380 contents/ui/ProviderOverridesDialog.qml:143
+#: contents/ui/configGeneral.qml:40 contents/ui/main.qml:1306
 msgid "Refresh"
 msgstr "Обновить"
 
-#: contents/ui/FullView.qml:390 contents/ui/main.qml:1307
+#: contents/ui/FullView.qml:390 contents/ui/main.qml:1312
 msgid "Refreshing cost history…"
 msgstr "Обновление истории расходов…"
 
-#: contents/ui/FullView.qml:391 contents/ui/main.qml:1308
+#: contents/ui/FullView.qml:391 contents/ui/main.qml:1313
 msgid "Refresh cost history"
 msgstr "Обновить историю расходов"
 
@@ -306,7 +306,7 @@ msgstr "нет данных"
 msgid "Session"
 msgstr "Сессия"
 
-#: contents/ui/OverviewPage.qml:127 contents/ui/ProviderOverridesDialog.qml:112
+#: contents/ui/OverviewPage.qml:127 contents/ui/ProviderOverridesDialog.qml:115
 #: contents/ui/configGeneral.qml:112
 msgid "Weekly"
 msgstr "Неделя"
@@ -359,204 +359,204 @@ msgstr "Последние 30 дней: %1 · токенов: %2"
 msgid "Account: %1"
 msgstr "Аккаунт: %1"
 
-#: contents/ui/ProviderOverridesDialog.qml:40
+#: contents/ui/ProviderOverridesDialog.qml:43
 msgid "Provider settings"
 msgstr "Настройки провайдера"
 
-#: contents/ui/ProviderOverridesDialog.qml:41
+#: contents/ui/ProviderOverridesDialog.qml:44
 msgid "Settings for %1"
 msgstr "Настройки для %1"
 
-#: contents/ui/ProviderOverridesDialog.qml:104 contents/ui/configGeneral.qml:77
+#: contents/ui/ProviderOverridesDialog.qml:107 contents/ui/configGeneral.qml:77
 msgid "Provider logos"
 msgstr "Логотипы провайдеров"
 
-#: contents/ui/ProviderOverridesDialog.qml:106 contents/ui/configGeneral.qml:78
+#: contents/ui/ProviderOverridesDialog.qml:109 contents/ui/configGeneral.qml:78
 msgid "Provider logos + meters"
 msgstr "Логотипы провайдеров + индикаторы"
 
-#: contents/ui/ProviderOverridesDialog.qml:107 contents/ui/configGeneral.qml:76
+#: contents/ui/ProviderOverridesDialog.qml:110 contents/ui/configGeneral.qml:76
 msgid "Meters / critters"
 msgstr "Индикаторы / питомцы"
 
-#: contents/ui/ProviderOverridesDialog.qml:114
+#: contents/ui/ProviderOverridesDialog.qml:117
 #: contents/ui/configGeneral.qml:112
 msgid "Lowest remaining"
 msgstr "Наименьший остаток"
 
-#: contents/ui/ProviderOverridesDialog.qml:115
+#: contents/ui/ProviderOverridesDialog.qml:118
 #: contents/ui/configGeneral.qml:112
 msgid "Session (5-hour)"
 msgstr "Сессия (5 часов)"
 
-#: contents/ui/ProviderOverridesDialog.qml:119
+#: contents/ui/ProviderOverridesDialog.qml:122
 msgid "Balance"
 msgstr "Баланс"
 
-#: contents/ui/ProviderOverridesDialog.qml:119
-#: contents/ui/ProviderOverridesDialog.qml:130
+#: contents/ui/ProviderOverridesDialog.qml:122
+#: contents/ui/ProviderOverridesDialog.qml:133
 msgid "Percentage"
 msgstr "Процент"
 
-#: contents/ui/ProviderOverridesDialog.qml:123
+#: contents/ui/ProviderOverridesDialog.qml:126
 #: contents/ui/configGeneral.qml:124
 msgid "Used"
 msgstr "Использовано"
 
-#: contents/ui/ProviderOverridesDialog.qml:123
+#: contents/ui/ProviderOverridesDialog.qml:126
 #: contents/ui/configGeneral.qml:124
 msgid "Remaining"
 msgstr "Осталось"
 
-#: contents/ui/ProviderOverridesDialog.qml:128
+#: contents/ui/ProviderOverridesDialog.qml:131
 msgid "Appearance"
 msgstr "Внешний вид"
 
-#: contents/ui/ProviderOverridesDialog.qml:132
+#: contents/ui/ProviderOverridesDialog.qml:135
 msgid "Critters"
 msgstr "Питомцы"
 
-#: contents/ui/ProviderOverridesDialog.qml:134
+#: contents/ui/ProviderOverridesDialog.qml:137
 msgid "Clicks"
 msgstr "Нажатия"
 
-#: contents/ui/ProviderOverridesDialog.qml:142 contents/ui/configGeneral.qml:41
+#: contents/ui/ProviderOverridesDialog.qml:145 contents/ui/configGeneral.qml:41
 msgid "Open usage dashboard"
 msgstr "Открыть панель использования"
 
-#: contents/ui/ProviderOverridesDialog.qml:144 contents/ui/configGeneral.qml:41
+#: contents/ui/ProviderOverridesDialog.qml:147 contents/ui/configGeneral.qml:41
 msgid "Open status page"
 msgstr "Открыть страницу состояния"
 
-#: contents/ui/ProviderOverridesDialog.qml:146 contents/ui/configGeneral.qml:41
+#: contents/ui/ProviderOverridesDialog.qml:149 contents/ui/configGeneral.qml:41
 msgid "Run command"
 msgstr "Выполнить команду"
 
-#: contents/ui/ProviderOverridesDialog.qml:147 contents/ui/configGeneral.qml:40
+#: contents/ui/ProviderOverridesDialog.qml:150 contents/ui/configGeneral.qml:40
 msgid "Nothing"
 msgstr "Ничего"
 
-#: contents/ui/ProviderOverridesDialog.qml:152 contents/ui/configGeneral.qml:75
+#: contents/ui/ProviderOverridesDialog.qml:155 contents/ui/configGeneral.qml:75
 msgid "Panel display:"
 msgstr "Отображение на панели:"
 
-#: contents/ui/ProviderOverridesDialog.qml:154
+#: contents/ui/ProviderOverridesDialog.qml:157
 msgid "Show percentage:"
 msgstr "Показывать процент:"
 
-#: contents/ui/ProviderOverridesDialog.qml:156
+#: contents/ui/ProviderOverridesDialog.qml:159
 msgid "Label shows:"
 msgstr "Надпись показывает:"
 
-#: contents/ui/ProviderOverridesDialog.qml:158
+#: contents/ui/ProviderOverridesDialog.qml:161
 #: contents/ui/configGeneral.qml:110
 msgid "Percentage window:"
 msgstr "Окно процента:"
 
-#: contents/ui/ProviderOverridesDialog.qml:160
+#: contents/ui/ProviderOverridesDialog.qml:163
 #: contents/ui/configGeneral.qml:122
 msgid "Percentage shows:"
 msgstr "Процент показывает:"
 
-#: contents/ui/ProviderOverridesDialog.qml:162
+#: contents/ui/ProviderOverridesDialog.qml:165
 msgid "Time until reset:"
 msgstr "Время до сброса:"
 
-#: contents/ui/ProviderOverridesDialog.qml:164
+#: contents/ui/ProviderOverridesDialog.qml:167
 msgid "Critters:"
 msgstr "Питомцы:"
 
-#: contents/ui/ProviderOverridesDialog.qml:166
+#: contents/ui/ProviderOverridesDialog.qml:169
 #: contents/ui/configGeneral.qml:152
 msgid "Middle click:"
 msgstr "Средний щелчок:"
 
-#: contents/ui/ProviderOverridesDialog.qml:168
+#: contents/ui/ProviderOverridesDialog.qml:171
 #: contents/ui/configGeneral.qml:163
 msgid "Double click:"
 msgstr "Двойной щелчок:"
 
-#: contents/ui/ProviderOverridesDialog.qml:170
+#: contents/ui/ProviderOverridesDialog.qml:173
 #: contents/ui/configGeneral.qml:174
 msgid "Command:"
 msgstr "Команда:"
 
-#: contents/ui/ProviderOverridesDialog.qml:176
+#: contents/ui/ProviderOverridesDialog.qml:179
 msgid "Plain meter bars"
 msgstr "Простые полосы индикатора"
 
-#: contents/ui/ProviderOverridesDialog.qml:177
+#: contents/ui/ProviderOverridesDialog.qml:180
 msgid "Show"
 msgstr "Показать"
 
-#: contents/ui/ProviderOverridesDialog.qml:205
-#: contents/ui/ProviderOverridesDialog.qml:212
-#: contents/ui/ProviderOverridesDialog.qml:214
-#: contents/ui/ProviderOverridesDialog.qml:220
-#: contents/ui/ProviderOverridesDialog.qml:222
+#: contents/ui/ProviderOverridesDialog.qml:229
+#: contents/ui/ProviderOverridesDialog.qml:236
+#: contents/ui/ProviderOverridesDialog.qml:238
+#: contents/ui/ProviderOverridesDialog.qml:244
+#: contents/ui/ProviderOverridesDialog.qml:246
 msgid "Global: %1"
 msgstr "Глобально: %1"
 
-#: contents/ui/ProviderOverridesDialog.qml:207
-#: contents/ui/ProviderOverridesDialog.qml:216
+#: contents/ui/ProviderOverridesDialog.qml:231
+#: contents/ui/ProviderOverridesDialog.qml:240
 msgid "Global: shown"
 msgstr "Глобально: показано"
 
-#: contents/ui/ProviderOverridesDialog.qml:207
-#: contents/ui/ProviderOverridesDialog.qml:216
+#: contents/ui/ProviderOverridesDialog.qml:231
+#: contents/ui/ProviderOverridesDialog.qml:240
 msgid "Global: hidden"
 msgstr "Глобально: скрыто"
 
-#: contents/ui/ProviderOverridesDialog.qml:210
+#: contents/ui/ProviderOverridesDialog.qml:234
 msgid "Global: balance"
 msgstr "Глобально: баланс"
 
-#: contents/ui/ProviderOverridesDialog.qml:210
+#: contents/ui/ProviderOverridesDialog.qml:234
 msgid "Global: percentage, else balance"
 msgstr "Глобально: процент, иначе баланс"
 
-#: contents/ui/ProviderOverridesDialog.qml:218
+#: contents/ui/ProviderOverridesDialog.qml:242
 msgid "Global: plain bars"
 msgstr "Глобально: простые полосы"
 
-#: contents/ui/ProviderOverridesDialog.qml:218
+#: contents/ui/ProviderOverridesDialog.qml:242
 msgid "Global: critters"
 msgstr "Глобально: питомцы"
 
-#: contents/ui/ProviderOverridesDialog.qml:222
+#: contents/ui/ProviderOverridesDialog.qml:246
 msgid "Global: none"
 msgstr "Глобально: нет"
 
-#: contents/ui/ProviderOverridesDialog.qml:334
+#: contents/ui/ProviderOverridesDialog.qml:362
 msgid ""
 "Only ticked rows override the General settings, and only for this provider."
 msgstr ""
 "Только отмеченные строки переопределяют общие настройки и только для этого "
 "провайдера."
 
-#: contents/ui/ProviderOverridesDialog.qml:369
+#: contents/ui/ProviderOverridesDialog.qml:397
 msgid "Override %1"
 msgstr "Переопределить %1"
 
-#: contents/ui/ProviderOverridesDialog.qml:398
+#: contents/ui/ProviderOverridesDialog.qml:429
 #: contents/ui/configGeneral.qml:175
 msgid "e.g. konsole -e codex"
 msgstr "например, konsole -e codex"
 
-#: contents/ui/ProviderOverridesDialog.qml:437
+#: contents/ui/ProviderOverridesDialog.qml:468
 msgid "Preview"
 msgstr "Предпросмотр"
 
-#: contents/ui/ProviderOverridesDialog.qml:498
+#: contents/ui/ProviderOverridesDialog.qml:529
 msgid "OK"
 msgstr "ОК"
 
-#: contents/ui/ProviderOverridesDialog.qml:504
+#: contents/ui/ProviderOverridesDialog.qml:535
 msgid "Reset to global"
 msgstr "Сбросить к общим"
 
-#: contents/ui/ProviderOverridesDialog.qml:511
-#: contents/ui/configProviders.qml:433
+#: contents/ui/ProviderOverridesDialog.qml:542
+#: contents/ui/configProviders.qml:435
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -841,22 +841,22 @@ msgstr ""
 "Не нашли нужный провайдер? Показаны только включённые. <a "
 "href=\"#\">Показать всех провайдеров</a>"
 
-#: contents/ui/configProviders.qml:389
+#: contents/ui/configProviders.qml:391
 msgid "Reset all provider overrides?"
 msgstr "Сбросить все переопределения провайдеров?"
 
-#: contents/ui/configProviders.qml:390
+#: contents/ui/configProviders.qml:392
 msgid "Reset %1 to global defaults?"
 msgstr "Сбросить %1 к глобальным настройкам?"
 
-#: contents/ui/configProviders.qml:398
+#: contents/ui/configProviders.qml:400
 msgid "This provider will go back to using the General settings:"
 msgid_plural "These providers will go back to using the General settings:"
 msgstr[0] "Этот провайдер вернётся к общим настройкам:"
 msgstr[1] "Эти провайдеры вернутся к общим настройкам:"
 msgstr[2] "Эти провайдеры вернутся к общим настройкам:"
 
-#: contents/ui/configProviders.qml:401
+#: contents/ui/configProviders.qml:403
 msgid ""
 "%1's custom panel settings will be removed and it will follow the General "
 "settings again."
@@ -864,15 +864,15 @@ msgstr ""
 "Собственные настройки панели для %1 будут удалены, и он снова будет "
 "следовать общим настройкам."
 
-#: contents/ui/configProviders.qml:417
+#: contents/ui/configProviders.qml:419
 msgid "Nothing changes until you click Apply or OK."
 msgstr "Изменения не вступят в силу, пока вы не нажмёте «Применить» или «ОК»."
 
-#: contents/ui/configProviders.qml:426
+#: contents/ui/configProviders.qml:428
 msgid "Reset All"
 msgstr "Сбросить всё"
 
-#: contents/ui/configProviders.qml:426
+#: contents/ui/configProviders.qml:428
 msgid "Reset"
 msgstr "Сбросить"
 
@@ -1123,23 +1123,23 @@ msgstr ""
 msgid "%1 is not supported by the installed CodexBar CLI"
 msgstr "%1 не поддерживается установленной версией CodexBar CLI"
 
-#: contents/ui/main.qml:1093
+#: contents/ui/main.qml:1098
 msgid "Refresh failed: %1"
 msgstr "Обновление не удалось: %1"
 
-#: contents/ui/main.qml:1095
+#: contents/ui/main.qml:1100
 msgid "%1: %2% left"
 msgstr "%1: осталось %2%"
 
-#: contents/ui/main.qml:1097
+#: contents/ui/main.qml:1102
 msgid "%1 was reset: %2% left"
 msgstr "%1 сброшено: осталось %2%"
 
-#: contents/ui/main.qml:1099
+#: contents/ui/main.qml:1104
 msgid "The service has recovered."
 msgstr "Сервис восстановил работу."
 
-#: contents/ui/main.qml:1100
+#: contents/ui/main.qml:1105
 msgid "Service status: %1"
 msgstr "Состояние сервиса: %1"
 
