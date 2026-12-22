@@ -23,6 +23,9 @@ QQC2.Dialog {
     // Provider id being edited, and its display name.
     property string providerId: ""
     property string providerName: ""
+    // Extra rate windows discovered at runtime for the active provider:
+    // [{ id, title }], offered after the automatic percentage sources.
+    property var availableWindows: []
     // Working state while open: key -> { custom: bool, value: var }.
     property var rows: ({})
 
@@ -177,21 +180,42 @@ QQC2.Dialog {
         return i18n("Show")
     }
 
+    function percentWindowOptions() {
+        return Catalog.pinnableWindows(dialog.availableWindows,
+            ProviderOverrides.settingsFor(dialog.overrides, dialog.providerId).panelPercentSource)
+    }
+
     function optionValues(key) {
         var def = ProviderOverrides.defFor(key)
         if (def === null || def.values === undefined)
             return []
-        return def.values
+        if (key !== "panelPercentSource")
+            return def.values
+        var values = def.values.slice()
+        var windows = dialog.percentWindowOptions()
+        for (var i = 0; i < windows.length; i++) {
+            if (values.indexOf(windows[i].id) < 0)
+                values.push(windows[i].id)
+        }
+        return values
     }
 
     function optionLabels(key) {
+        if (key === "panelPercentSource") {
+            var def = ProviderOverrides.defFor(key)
+            var labels = def.values.map(dialog.percentSourceLabel)
+            var windows = dialog.percentWindowOptions()
+            for (var i = 0; i < windows.length; i++) {
+                if (def.values.indexOf(windows[i].id) < 0)
+                    labels.push(windows[i].title)
+            }
+            return labels
+        }
         var values = dialog.optionValues(key)
         if (key === "panelDisplayMode")
             return values.map(dialog.displayModeLabel)
         if (key === "panelValue")
             return values.map(dialog.panelValueLabel)
-        if (key === "panelPercentSource")
-            return values.map(dialog.percentSourceLabel)
         if (key === "percentStyle")
             return values.map(dialog.percentStyleLabel)
         if (key === "middleClickAction" || key === "doubleClickAction")
@@ -311,6 +335,10 @@ QQC2.Dialog {
             return Catalog.amountText(dialog.previewSampleBalance, "USD")
         var source = ProviderOverrides.effectivePercentSource(
             raw, dialog.providerId, dialog.globals.panelPercentSource)
+        // A pinned window the provider does not report has no value to show.
+        if (Catalog.isNamedWindowSource(source)
+                && !dialog.availableWindows.some(function (w) { return w.id === source }))
+            return "–"
         var v = source === "weekly" ? dialog.previewSampleWeekly
             : source === "lowest" ? Math.min(dialog.previewSampleSession, dialog.previewSampleWeekly)
             : dialog.previewSampleSession
@@ -386,6 +414,9 @@ QQC2.Dialog {
                             QQC2.ComboBox {
                                 visible: settingDef !== null && settingDef.control === "enum"
                                 enabled: customBox.checked && dialog.requiresMet(settingKey)
+                                // The list is as wide as the box; leave room
+                                // for titles such as "Claude/GPT weekly".
+                                Layout.minimumWidth: Kirigami.Units.gridUnit * 10
                                 model: dialog.optionLabels(settingKey)
                                 currentIndex: Math.max(0, dialog.optionValues(settingKey).indexOf(dialog.rowValue(settingKey)))
                                 onActivated: dialog.setRowValue(settingKey, dialog.optionValues(settingKey)[currentIndex])

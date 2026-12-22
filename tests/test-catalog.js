@@ -364,6 +364,77 @@ assert.equal(catalog.panelWindow(scoped, "claude", "session").remaining, 88)
 assert.equal(catalog.panelWindow(scoped, "claude", "weekly").remaining, 60)
 assert.equal(catalog.panelWindow(scoped, "claude", "lowest").remaining, 12)
 assert.equal(catalog.panelWindow(scoped, "claude", "lowest").window.usedPercent, 88)
+// pinning a named extra window picks it regardless of the automatic source
+const antigravityMixed = {
+    primary: { usedPercent: 12, windowMinutes: 300 },
+    secondary: { usedPercent: 50, windowMinutes: 10080 },
+    extraRateWindows: [
+        { id: "antigravity-quota-summary-gemini-5h", title: "Gemini 5-hour",
+          window: { usedPercent: 12, windowMinutes: 300 } },
+        { id: "antigravity-quota-summary-gemini-weekly", title: "Gemini weekly",
+          window: { usedPercent: 4, windowMinutes: 10080 } },
+        { id: "antigravity-quota-summary-3p-weekly", title: "Claude/GPT weekly",
+          window: { usedPercent: 50, windowMinutes: 10080 } },
+        { id: "antigravity-quota-summary-unknown", title: "Unknown",
+          window: { usedPercent: 99, windowMinutes: 10080 }, usageKnown: false },
+        { id: "antigravity-quota-summary-placeholder", title: "Placeholder",
+          window: { usedPercent: 99, windowMinutes: 10080, isSyntheticPlaceholder: true } },
+    ],
+}
+assert.equal(catalog.panelWindow(antigravityMixed, "antigravity", "weekly").remaining, 50)
+assert.equal(
+    catalog.panelWindow(antigravityMixed, "antigravity", "antigravity-quota-summary-gemini-weekly").remaining,
+    96
+)
+assert.equal(
+    catalog.panelWindow(antigravityMixed, "antigravity", "antigravity-quota-summary-gemini-5h").remaining,
+    88
+)
+// a missing or unknown named window shows no value instead of falling back
+assert.equal(catalog.isNamedWindowSource("weekly"), false)
+assert.equal(catalog.isNamedWindowSource("antigravity-quota-summary-gemini-weekly"), true)
+assert.equal(
+    catalog.panelWindow(antigravityMixed, "antigravity", "nonexistent"),
+    null
+)
+assert.equal(
+    catalog.panelWindow(antigravityMixed, "antigravity", "antigravity-quota-summary-unknown"),
+    null
+)
+assert.equal(
+    catalog.panelWindow(antigravityMixed, "antigravity", "antigravity-quota-summary-placeholder"),
+    null
+)
+// The windows the settings dialog offers are kept in discoveredWindows. Those
+// without a value are left out: they could only show "–".
+assert.deepEqual(plain(catalog.extraWindowOptions(scoped)), [
+    { id: "claude-weekly-scoped-fable", title: "Fable only" },
+])
+let discovered = catalog.mergeDiscoveredWindows("not json", "antigravity", antigravityMixed)
+assert.deepEqual(plain(catalog.discoveredWindowsFor(discovered, "antigravity")), [
+    { id: "antigravity-quota-summary-gemini-5h", title: "Gemini 5-hour" },
+    { id: "antigravity-quota-summary-gemini-weekly", title: "Gemini weekly" },
+    { id: "antigravity-quota-summary-3p-weekly", title: "Claude/GPT weekly" },
+])
+discovered = catalog.mergeDiscoveredWindows(discovered, "codex", { primary: { usedPercent: 10 } },
+    ["antigravity", "codex"])
+assert.deepEqual(plain(catalog.discoveredWindowsFor(discovered, "codex")), [])
+assert.equal(catalog.discoveredWindowsFor(discovered, "antigravity").length, 3)
+// The picker offers them, plus a saved window that is not reported right now,
+// named after its id.
+const reported = catalog.discoveredWindowsFor(discovered, "antigravity")
+for (const saved of [undefined, "", "weekly", "antigravity-quota-summary-gemini-weekly"])
+    assert.deepEqual(plain(catalog.pinnableWindows(reported, saved)), plain(reported))
+assert.deepEqual(plain(catalog.pinnableWindows([], " antigravity-quota-summary-gemini-weekly ")),
+    [{ id: "antigravity-quota-summary-gemini-weekly", title: "gemini weekly" }])
+assert.deepEqual(plain(catalog.pinnableWindows(null, "claude-weekly-scoped-fable")),
+    [{ id: "claude-weekly-scoped-fable", title: "claude weekly scoped fable" }])
+// writing prunes providers that are no longer enabled
+discovered = catalog.mergeDiscoveredWindows(discovered, "codex", { primary: { usedPercent: 10 } },
+    ["codex"])
+assert.deepEqual(plain(catalog.discoveredWindowsFor(discovered, "antigravity")), [])
+// a provider that is not enabled does not get an entry written
+assert.equal(catalog.mergeDiscoveredWindows("{}", "antigravity", antigravityMixed, ["codex"]), "{}")
 // session and weekly fall back to each other; nothing known gives null
 const weeklyOnly = { secondary: { usedPercent: 30, windowMinutes: 10080 } }
 assert.equal(catalog.panelWindow(weeklyOnly, "codex", "session").remaining, 70)

@@ -555,6 +555,100 @@ function namedWindow(ew) {
     return Object.assign({}, w, { usageKnown: false })
 }
 
+// The usable { id, title } entries of a list, trimmed, one per id.
+function windowOptions(list) {
+    var out = []
+    var seen = {}
+    for (var i = 0; i < list.length; i++) {
+        var item = list[i]
+        if (!item || typeof item.id !== "string" || typeof item.title !== "string")
+            continue
+        var id = item.id.trim()
+        var title = item.title.trim()
+        if (id === "" || title === "" || seen[id])
+            continue
+        seen[id] = true
+        out.push({ id: id, title: title })
+    }
+    return out
+}
+
+// The named extra rate windows a provider reports a value for, as
+// [{ id, title }]. Like CodexBar's layout editor it leaves out windows of
+// unknown usage and synthetic placeholders, which could only show "–".
+function extraWindowOptions(usage) {
+    var extras = usage && Array.isArray(usage.extraRateWindows) ? usage.extraRateWindows : []
+    return windowOptions(extras.filter(function (ew) {
+        return remainingPick(namedWindow(ew)) !== null
+    }))
+}
+
+// What the percentage window picker offers besides the automatic choices:
+// the reported windows, plus a saved one the provider does not report right
+// now, named after its id as CodexBar does for Antigravity ("gemini weekly").
+function pinnableWindows(reported, savedSource) {
+    var out = windowOptions(Array.isArray(reported) ? reported : [])
+    var saved = typeof savedSource === "string" ? savedSource.trim() : ""
+    if (isNamedWindowSource(saved) && !out.some(function (w) { return w.id === saved }))
+        out.push({ id: saved, title: saved.replace(ANTIGRAVITY_SUMMARY_PREFIX, "").replace(/-/g, " ") })
+    return out
+}
+
+function parseDiscoveredWindows(rawJson) {
+    var map = {}
+    if (typeof rawJson !== "string" || rawJson.trim() === "")
+        return map
+    var decoded = null
+    try {
+        decoded = JSON.parse(rawJson)
+    } catch (e) {
+        return map
+    }
+    if (decoded === null || typeof decoded !== "object" || Array.isArray(decoded))
+        return map
+    var ids = Object.keys(decoded)
+    for (var i = 0; i < ids.length; i++) {
+        var items = Array.isArray(decoded[ids[i]]) ? windowOptions(decoded[ids[i]]) : []
+        if (ids[i] !== "" && items.length > 0)
+            map[ids[i]] = items
+    }
+    return map
+}
+
+// Update one provider's discovered windows. When enabledProviderIds is given,
+// entries for providers that are no longer enabled are pruned as well.
+function mergeDiscoveredWindows(rawJson, providerId, usage, enabledProviderIds) {
+    var map = parseDiscoveredWindows(rawJson)
+    var enabled = Array.isArray(enabledProviderIds) ? enabledProviderIds : null
+    if (enabled !== null) {
+        var existing = Object.keys(map)
+        for (var e = 0; e < existing.length; e++) {
+            if (enabled.indexOf(existing[e]) < 0)
+                delete map[existing[e]]
+        }
+    }
+    if (typeof providerId === "string" && providerId !== ""
+            && (enabled === null || enabled.indexOf(providerId) >= 0)) {
+        var options = extraWindowOptions(usage)
+        if (options.length > 0)
+            map[providerId] = options
+        else
+            delete map[providerId]
+    }
+    var out = {}
+    var ids = Object.keys(map).sort()
+    for (var i = 0; i < ids.length; i++)
+        out[ids[i]] = map[ids[i]]
+    return JSON.stringify(out)
+}
+
+function discoveredWindowsFor(rawJson, providerId) {
+    if (typeof providerId !== "string" || providerId === "")
+        return []
+    var map = parseDiscoveredWindows(rawJson)
+    return map[providerId] || []
+}
+
 // The Kimi endpoint omits `windowMinutes` for its weekly window. Treat slots
 // as transport fields rather than as semantic names: providers may return
 // rate windows in either order.
@@ -646,13 +740,31 @@ function isMonthly(minutes) {
     return minutes >= 40000 && minutes <= 46000
 }
 
+// Whether a percentage source names one provider's extra rate window rather
+// than one of the automatic choices.
+function isNamedWindowSource(source) {
+    return typeof source === "string" && source !== ""
+        && source !== "session" && source !== "weekly" && source !== "lowest"
+}
+
 // The window behind a panel percentage and its remaining percent, or null.
-// source is "session" or "weekly" (each falls back to the other) or "lowest",
-// which also weighs monthly windows and usable extra windows such as
-// model-scoped weekly limits, since any of them can run out first.
+// A named source only matches its extra rate window; when it is missing or
+// its usage is unknown the result is null (shown as "–"), never a fallback to
+// another window. Otherwise source is "session" or "weekly" (each falls back
+// to the other) or "lowest", which also weighs monthly windows and usable
+// extra windows such as model-scoped weekly limits, since any of them can run
+// out first.
 function panelWindow(usage, providerId, source) {
     if (!usage)
         return null
+    if (isNamedWindowSource(source)) {
+        var namedExtras = usage.extraRateWindows || []
+        for (var k = 0; k < namedExtras.length; k++) {
+            if (namedExtras[k] && namedExtras[k].id === source)
+                return remainingPick(namedWindow(namedExtras[k]))
+        }
+        return null
+    }
     var session = remainingPick(windowFor(usage, providerId, 300))
     var weekly = remainingPick(windowFor(usage, providerId, 10080))
     if (source === "weekly")

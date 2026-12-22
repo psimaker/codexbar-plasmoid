@@ -144,7 +144,15 @@ for (const key of lib.SETTING_KEYS) {
         assert.ok(Array.isArray(plain(def.values)) && def.values.length > 0)
         for (const value of def.values)
             assert.equal(lib.isValidValue(key, value), true)
-        assert.equal(lib.isValidValue(key, "bogus"), false)
+        if (def.allowsWindowIds === true) {
+            assert.equal(key, "panelPercentSource")
+            assert.equal(lib.isValidValue(key, "antigravity-quota-summary-gemini-weekly"), true)
+            assert.equal(lib.isValidValue(key, "   "), false)
+            assert.equal(lib.isValidValue(key, true), false)
+            assert.equal(lib.isValidValue(key, "x".repeat(201)), false)
+        } else {
+            assert.equal(lib.isValidValue(key, "bogus"), false)
+        }
     } else if (def.control === "bool") {
         assert.equal(lib.isValidValue(key, true), true)
         assert.equal(lib.isValidValue(key, false), true)
@@ -205,5 +213,25 @@ const dialogRaw = lib.serialize({ codex: { panelDisplayMode: "logos", showPercen
 assert.equal(lib.effectiveDisplayMode(dialogRaw, "codex", "meters"), "logos")
 assert.equal(lib.effectiveShowPercent(dialogRaw, "codex", false), true)
 assert.equal(lib.effectivePercentSource(dialogRaw, "codex", "session"), "session")
+
+// percentage window may override with a provider's named extra window
+assert.equal(plain(lib.defFor("panelPercentSource")).allowsWindowIds, true)
+const pinned = '{"antigravity":{"panelPercentSource":"antigravity-quota-summary-gemini-weekly"}}'
+assert.equal(lib.effectivePercentSource(pinned, "antigravity", "session"),
+    "antigravity-quota-summary-gemini-weekly")
+assert.equal(lib.effectivePercentSource(
+    '{"antigravity":{"panelPercentSource":"  antigravity-quota-summary-gemini-weekly  "}}',
+    "antigravity", "session"), "antigravity-quota-summary-gemini-weekly")
+assert.equal(lib.effectivePercentSource(
+    '{"antigravity":{"panelPercentSource":"antigravity-quota-summary-gemini-weekly"}}',
+    "claude", "weekly"), "weekly")
+// a named source is only valid for a provider override, not the global setting
+assert.equal(lib.effectivePercentSource("{}", "codex", "antigravity-quota-summary-gemini-weekly"), "session")
+assert.equal(lib.effectivePercentSource('{"antigravity":{"panelPercentSource":"   "}}', "antigravity", "weekly"), "weekly")
+assert.equal(lib.serialize({ antigravity: { panelPercentSource: "antigravity-quota-summary-gemini-weekly" } }),
+    '{"antigravity":{"panelPercentSource":"antigravity-quota-summary-gemini-weekly"}}')
+assert.equal(lib.serialize({ antigravity: { panelPercentSource: "  " } }), "{}")
+assert.deepEqual(layout('{"claude":{"panelPercentSource":"claude-weekly-scoped-fable"}}'),
+    { icons: ["__merged__", "claude"], merged: ["codex", "gemini"] })
 
 console.log("Provider overrides tests passed")

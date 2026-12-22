@@ -1007,6 +1007,11 @@ PlasmoidItem {
                 d.entries = entries
                 d.error = ""
                 d.errorCode = ""
+                var nextDiscovered = Catalog.mergeDiscoveredWindows(
+                    Plasmoid.configuration.discoveredWindows, req.p, entries[0].usage,
+                    enabledProviders)
+                if (nextDiscovered !== Plasmoid.configuration.discoveredWindows)
+                    Plasmoid.configuration.discoveredWindows = nextDiscovered
                 cliState = CliStatus.applyUsageResult(
                     cliState, req.cliGeneration, exitCode, true, false)
             } else if (unknownProvider) {

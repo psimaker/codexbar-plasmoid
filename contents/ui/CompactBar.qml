@@ -154,17 +154,21 @@ MouseArea {
     // The balance an icon's label shows instead of a percentage (#73): always
     // for a provider without a quota window, which would show "–", and for
     // one with both when its override asks for the balance (by default only
-    // DeepSeek, whose window stands for its balance). The merged meter stays
-    // a percentage.
+    // DeepSeek, whose window stands for its balance). A pinned named window
+    // that is missing keeps showing "–" instead of falling back to a balance.
+    // The merged meter stays a percentage.
     function balanceFor(pid, pick) {
         if (pid === "__merged__")
             return ""
         var balance = plasmoidRoot.panelBalance(pid)
-        if (balance === "" || pick === null)
-            return balance
+        if (balance === "")
+            return ""
         var automatic = Catalog.balanceReplacesPercent(pid) ? "balance" : "percent"
-        return ProviderOverrides.effectivePanelValue(compactRoot.overrides, pid, automatic) === "balance"
-            ? balance : ""
+        if (ProviderOverrides.effectivePanelValue(compactRoot.overrides, pid, automatic) === "balance")
+            return balance
+        if (pick === null && !Catalog.isNamedWindowSource(compactRoot.percentSourceFor(pid)))
+            return balance
+        return ""
     }
 
     function showCountdownFor(pid) {

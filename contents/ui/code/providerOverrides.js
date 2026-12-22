@@ -22,7 +22,10 @@ var DEFINITIONS = {
     panelDisplayMode: { section: "appearance", control: "enum", values: ["meters", "logos", "logos-and-meters"] },
     showPercentInPanel: { section: "appearance", control: "bool" },
     panelValue: { section: "percentage", control: "enum", values: ["percent", "balance"], requires: "showPercentInPanel" },
-    panelPercentSource: { section: "percentage", control: "enum", values: ["session", "weekly", "lowest"], requires: "showPercentInPanel" },
+    // Besides the automatic sources, a provider override may pin one of its
+    // named extra rate windows by id (filled in by the settings dialog from
+    // discoveredWindows). The global setting stays one of the automatic ones.
+    panelPercentSource: { section: "percentage", control: "enum", values: ["session", "weekly", "lowest"], allowsWindowIds: true, requires: "showPercentInPanel" },
     percentStyle: { section: "percentage", control: "enum", values: ["remaining", "used"], requires: "showPercentInPanel" },
     showResetCountdown: { section: "percentage", control: "bool", requires: "showPercentInPanel" },
     hideCritters: { section: "critters", control: "bool" },
@@ -69,6 +72,10 @@ function isValidPercentSource(value) {
     return isValidValue("panelPercentSource", value)
 }
 
+function isStandardPercentSource(value) {
+    return typeof value === "string" && PERCENT_SOURCES.indexOf(value) >= 0
+}
+
 function isValidPercentStyle(value) {
     return isValidValue("percentStyle", value)
 }
@@ -77,8 +84,12 @@ function isValidValue(key, value) {
     var def = defFor(key)
     if (def === null)
         return false
-    if (def.control === "enum")
-        return def.values.indexOf(value) >= 0
+    if (def.control === "enum") {
+        if (def.values.indexOf(value) >= 0)
+            return true
+        return def.allowsWindowIds === true && typeof value === "string"
+            && value.trim().length > 0 && value.length <= 200
+    }
     if (def.control === "bool")
         return typeof value === "boolean"
     if (def.control === "text")
@@ -221,8 +232,9 @@ function effectiveShowPercent(raw, id, globalShow) {
 function effectivePercentSource(raw, id, globalSource) {
     var entry = settingsFor(raw, id)
     if (isValidPercentSource(entry.panelPercentSource))
-        return entry.panelPercentSource
-    return isValidPercentSource(globalSource) ? globalSource : DEFAULT_PERCENT_SOURCE
+        return entry.panelPercentSource.trim()
+    var global = typeof globalSource === "string" ? globalSource.trim() : ""
+    return isStandardPercentSource(global) ? global : DEFAULT_PERCENT_SOURCE
 }
 
 function effectivePercentStyle(raw, id, globalStyle) {
