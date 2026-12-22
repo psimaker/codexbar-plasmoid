@@ -42,7 +42,7 @@ Then right-click your panel → **Add Widgets…** → search **CodexBar**. That
 > [!TIP]
 > Already have the widget? It installs and updates the CLI by itself: the popup shows an **Install CodexBar CLI** button when the CLI is missing or too old, and **About CodexBar** offers **Update CodexBar CLI to the latest release**.
 
-Options: `--widget-only`, `--cli-only`, `--version v0.8.1`. The scripts are plain POSIX `sh`, so read them first if you like: [`scripts/install.sh`](scripts/install.sh) and [`contents/scripts/install-cli.sh`](contents/scripts/install-cli.sh). Manual and package-manager routes are [below](#other-ways-to-install).
+Options: `--widget-only`, `--cli-only`, `--version v0.9.0`. The scripts are plain POSIX `sh`, so read them first if you like: [`scripts/install.sh`](scripts/install.sh) and [`contents/scripts/install-cli.sh`](contents/scripts/install-cli.sh). Manual and package-manager routes are [below](#other-ways-to-install).
 
 ## ✨ Features
 
@@ -52,6 +52,7 @@ Options: `--widget-only`, `--cli-only`, `--version v0.8.1`. The scripts are plai
 - **Notifications, opt-in.** A Plasma notification when a quota drops below a threshold (10 % left by default) or is reset, and optionally when a provider's status changes or a provider fails two refreshes in a row (announced once until it refreshes again, with the CLI's error). Like upstream's Linux app, only changes seen while the widget runs count, never what it finds on start.
 - **116 providers.** Everything the CodexBar CLI supports, enable only what you use.
 - **Optional Claude multi-account view.** Stacked 5-hour and 7-day cards per account with explicit switching through a schema-v1 [`claude-swap`](https://github.com/realiti4/claude-swap) adapter.
+- **English and Russian.** The widget follows Plasma's language. Text that CodexBar itself sends, such as error messages, stays in English.
 
 <div align="center">
 <a href="docs/screenshots/README.md"><img src="docs/screenshots/panel-modes.png" width="512" alt="CodexBar at normal panel size: merged meter, per-provider meters with Codex and Claude critters, and logos with percentages and reset countdowns"></a>
