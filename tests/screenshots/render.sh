@@ -48,7 +48,9 @@ cp "$repo/tests/screenshots/fixtures/"*.json "$work/fixtures/"
 
 # No desktop, other applets, compositor, wallpaper or window decorations.
 # Qt renders directly at 2x; ImageMagick only crops and adds the canvas.
-Xvfb -displayfd 3 -screen 0 3200x3200x24 -dpi 96 -nolisten tcp \
+# Without -crtcs (after -screen) Xvfb 26.1 keeps a 1280x1024 monitor and holds
+# the pointer inside it, so a click further down lands on the wrong row.
+Xvfb -displayfd 3 -screen 0 3200x3200x24 -crtcs 1 -dpi 96 -nolisten tcp \
     3>"$work/display" >"$out/diagnostics/xvfb.log" 2>&1 &
 xvfb_pid=$!
 for _ in {1..50}; do
