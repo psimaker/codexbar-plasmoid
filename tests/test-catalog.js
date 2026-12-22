@@ -4,6 +4,7 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 const vm = require("node:vm")
+const qmlText = require("./qml-text.js")
 
 const source = fs.readFileSync(
     path.join(__dirname, "..", "contents", "ui", "code", "catalog.js"),
@@ -12,6 +13,31 @@ const source = fs.readFileSync(
 const catalog = {}
 vm.createContext(catalog)
 vm.runInContext(source, catalog, { filename: "catalog.js" })
+
+const text = qmlText([
+    "durationState", "durationText", "updatedStateText", "resetStateText", "staleReasonText",
+    "paceLeftText", "paceRightText", "paceText", "windowLabelText", "notificationText",
+], { Catalog: catalog })
+const paceText = text.paceText
+const titleText = text.windowLabelText
+
+function resetText(win, nowMs, detailBacked) {
+    return text.resetStateText(catalog.resetState(win, nowMs, detailBacked))
+}
+
+function staleReasonText(data, maxAgeMs, nowMs) {
+    return text.staleReasonText(catalog.staleReasonState(data, maxAgeMs, nowMs))
+}
+
+function countdownText(pick, nowMs) {
+    const state = catalog.panelCountdownState(pick, nowMs)
+    return state.kind === "none" ? "" : text.durationText(state.seconds)
+}
+
+function notificationWindows(usage, providerId, labels) {
+    return catalog.notificationWindows(usage, providerId, labels).map((row) =>
+        Object.assign({}, row, { label: titleText(row.label) }))
+}
 
 // Before CodexBar 0.85.0 an unknown --provider made the CLI report the
 // providers enabled in its own config; only the requested provider's entries
@@ -105,7 +131,7 @@ const weeklyMinutes = catalog.effectiveWindowMinutes(
 )
 assert.equal(weeklyMinutes, 10080)
 assert.equal(
-    catalog.paceLine(null, weeklyExtra, weeklyMinutes, now, "codex"),
+    paceText(catalog.paceState(null, weeklyExtra, weeklyMinutes, now, "codex")),
     "Pace: 11% in reserve · Lasts until reset"
 )
 
@@ -115,24 +141,65 @@ const sessionMinutes = catalog.effectiveWindowMinutes(
 )
 assert.equal(sessionMinutes, 300)
 assert.equal(
-    catalog.paceLine(null, sessionExtra, sessionMinutes, now, "codex"),
+    paceText(catalog.paceState(null, sessionExtra, sessionMinutes, now, "codex")),
     "Pace: 50% in reserve · Lasts until reset"
 )
 const monthlyWindow = { usedPercent: 80, windowMinutes: 43200, resetsAt: "2026-09-09T12:00:00Z" }
-assert.equal(catalog.paceLine(null, monthlyWindow, 43200, now, "opencodego"),
+assert.equal(paceText(catalog.paceState(null, monthlyWindow, 43200, now, "opencodego")),
     "Pace: 13% in deficit · Runs out in 5d")
 const dailyWindow = { usedPercent: 40, windowMinutes: 1440, resetsAt: "2026-08-31T00:00:00Z" }
-assert.equal(catalog.paceLine(null, dailyWindow, 1440, now, "myplugin"),
+assert.equal(paceText(catalog.paceState(null, dailyWindow, 1440, now, "myplugin")),
     "Pace: 10% in reserve · Lasts until reset")
 // the existing guards hold for every duration: no duration, no reading, a
 // reset in the past or further away than the window, or under 3 % elapsed
 const noDuration = { usedPercent: 10, resetsAt: "2026-08-30T14:00:00Z" }
 assert.equal(catalog.effectiveWindowMinutes(noDuration, "zai", "tertiary"), 0)
-assert.equal(catalog.paceLine(null, noDuration, 0, now, "zai"), "")
-assert.equal(catalog.paceLine(null, Object.assign({}, sessionExtra, { usageKnown: false }), 300, now, "codex"), "")
-assert.equal(catalog.paceLine(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T11:00:00Z" }), 300, now, "codex"), "")
-assert.equal(catalog.paceLine(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T18:00:00Z" }), 300, now, "codex"), "")
-assert.equal(catalog.paceLine(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T16:55:00Z" }), 300, now, "codex"), "")
+assert.equal(paceText(catalog.paceState(null, noDuration, 0, now, "zai")), "")
+assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { usageKnown: false }), 300, now, "codex")), "")
+assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T11:00:00Z" }), 300, now, "codex")), "")
+assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T18:00:00Z" }), 300, now, "codex")), "")
+assert.equal(paceText(catalog.paceState(null, Object.assign({}, sessionExtra, { resetsAt: "2026-08-30T16:55:00Z" }), 300, now, "codex")), "")
+
+// CodexBar's pace payload in each of its stages: the widget words it itself,
+// in English exactly as the CLI's summary does.
+for (const [stage, deltaPercent, left] of [
+    ["onTrack", -1, "On pace"],
+    ["slightlyAhead", 4, "4% in deficit"],
+    ["ahead", 9, "9% in deficit"],
+    ["farAhead", 31, "31% in deficit"],
+    ["slightlyBehind", -4, "4% in reserve"],
+    ["behind", -9, "9% in reserve"],
+    ["farBehind", -31, "31% in reserve"],
+]) {
+    for (const [right, fields] of [
+        ["", {}],
+        ["Lasts until reset", { willLastToReset: true }],
+        ["Lasts until reset | 1.5× headroom", { willLastToReset: true }],
+        ["Runs out in 2h 10m", { etaSeconds: 7800 }],
+        ["Runs out in 1d 5m", { etaSeconds: 86700 }],
+        ["Projected empty in 2h 10m", { etaSeconds: 7800 }],
+    ]) {
+        const summary = [left, "Expected 40% used", right].filter(Boolean).join(" | ")
+        const state = catalog.paceState(Object.assign(
+            { stage, deltaPercent, expectedUsedPercent: 40, willLastToReset: false, summary }, fields),
+            null, 300, now, "codex")
+        assert.equal(state.kind, "local", summary)
+        assert.equal(paceText(state), "Pace: " + summary.replace(" | Expected 40% used", "").replaceAll(" | ", " · "))
+    }
+}
+// What the widget cannot word stays the CLI's text: a new stage, a new part
+// of the summary, a window that is empty now.
+for (const [summary, fields] of [
+    ["Future pace | Expected 40% used | Lasts until reset", { stage: "future", willLastToReset: true }],
+    ["9% in deficit | Expected 40% used | Lasts until reset | New hint", { willLastToReset: true }],
+    ["9% in deficit | Expected 40% used | Projected empty now", { etaSeconds: 0 }],
+]) {
+    const state = catalog.paceState(Object.assign(
+        { stage: "ahead", deltaPercent: 9, expectedUsedPercent: 40, willLastToReset: false, summary }, fields),
+        null, 300, now, "codex")
+    assert.equal(state.kind, "external", summary)
+    assert.equal(paceText(state), "Pace: " + summary.replace(" | Expected 40% used", "").replaceAll(" | ", " · "))
+}
 
 // The CLI's pace payload belongs to the slot it is reported for, whatever the
 // window's duration (opencode-go paces its 5-hour, weekly and monthly slots).
@@ -143,13 +210,13 @@ const opencodeGo = {
         tertiary: { summary: "11% in reserve | Expected 30% used | Lasts until reset" },
     },
 }
-assert.equal(catalog.paceLine(catalog.slotPace(opencodeGo, "primary"), sessionExtra, 300, now, "opencodego"),
+assert.equal(paceText(catalog.paceState(catalog.slotPace(opencodeGo, "primary"), sessionExtra, 300, now, "opencodego")),
     "Pace: 6% in reserve · Lasts until reset")
-assert.equal(catalog.paceLine(catalog.slotPace(opencodeGo, "tertiary"), monthlyWindow, 43200, now, "opencodego"),
+assert.equal(paceText(catalog.paceState(catalog.slotPace(opencodeGo, "tertiary"), monthlyWindow, 43200, now, "opencodego")),
     "Pace: 11% in reserve · Lasts until reset")
 // a slot without a payload falls back to the local reconstruction
 assert.equal(catalog.slotPace(opencodeGo, "secondary"), null)
-assert.equal(catalog.paceLine(catalog.slotPace(opencodeGo, "secondary"), weeklyExtra, 10080, now, "opencodego"),
+assert.equal(paceText(catalog.paceState(catalog.slotPace(opencodeGo, "secondary"), weeklyExtra, 10080, now, "opencodego")),
     "Pace: 11% in reserve · Lasts until reset")
 assert.equal(catalog.slotPace({}, "primary"), null)
 assert.equal(catalog.slotPace({ pace: "broken" }, "primary"), null)
@@ -187,34 +254,34 @@ assert.equal(catalog.windowFor(antigravityLocal, "antigravity", 300), null)
 assert.equal(catalog.windowFor(antigravityLocal, "antigravity", 10080), null)
 assert.deepEqual(plain(catalog.cardSlots(antigravityLocal, "antigravity")),
     ["primary", "secondary", "tertiary"])
-assert.equal(catalog.slotTitle("antigravity", "primary", 300), "Gemini Models")
-assert.equal(catalog.slotTitle("antigravity", "secondary", 0), "Claude and GPT")
+assert.equal(titleText(catalog.slotTitleState("antigravity", "primary", 300, "")), "Gemini Models")
+assert.equal(titleText(catalog.slotTitleState("antigravity", "secondary", 0, "")), "Claude and GPT")
 // every other provider keeps the slot contract and duration titles
 const legacy = { primary: { usedPercent: 5 }, secondary: { usedPercent: 7 } }
 assert.equal(catalog.windowFor(legacy, "codex", 300).usedPercent, 5)
 assert.equal(catalog.windowFor(legacy, "codex", 10080).usedPercent, 7)
 assert.deepEqual(plain(catalog.cardSlots(antigravity, "codex")),
     ["primary", "secondary", "tertiary"])
-assert.equal(catalog.slotTitle("codex", "secondary", 10080), "Weekly")
-assert.equal(catalog.slotTitle("codex", "tertiary", 0), "Monthly")
+assert.equal(titleText(catalog.slotTitleState("codex", "secondary", 10080, "")), "Weekly")
+assert.equal(titleText(catalog.slotTitleState("codex", "tertiary", 0, "")), "Monthly")
 
 // CodexBar's own names for the windows (rateWindowLabels) win over the
 // duration or slot, such as Gemini's three daily model quotas.
 const geminiLabels = { primary: "Pro", secondary: "Flash", tertiary: "Flash Lite" }
 assert.equal(catalog.windowLabel(geminiLabels, "primary", "gemini"), "Pro")
-assert.equal(catalog.slotTitle("gemini", "secondary", 1440,
-    catalog.windowLabel(geminiLabels, "secondary", "gemini")), "Flash")
-assert.equal(catalog.slotTitle("gemini", "tertiary", 1440,
-    catalog.windowLabel(geminiLabels, "tertiary", "gemini")), "Flash Lite")
-assert.equal(catalog.slotTitle("kimi", "primary", 10080,
-    catalog.windowLabel({ primary: " 7-day usage " }, "primary", "kimi")), "7-day usage")
-assert.equal(catalog.slotTitle("antigravity", "primary", 300,
-    catalog.windowLabel({ primary: "Gemini Models" }, "primary", "antigravity")), "Gemini Models")
+assert.equal(titleText(catalog.slotTitleState("gemini", "secondary", 1440,
+    catalog.windowLabel(geminiLabels, "secondary", "gemini"))), "Flash")
+assert.equal(titleText(catalog.slotTitleState("gemini", "tertiary", 1440,
+    catalog.windowLabel(geminiLabels, "tertiary", "gemini"))), "Flash Lite")
+assert.equal(titleText(catalog.slotTitleState("kimi", "primary", 10080,
+    catalog.windowLabel({ primary: " 7-day usage " }, "primary", "kimi"))), "7-day usage")
+assert.equal(titleText(catalog.slotTitleState("antigravity", "primary", 300,
+    catalog.windowLabel({ primary: "Gemini Models" }, "primary", "antigravity"))), "Gemini Models")
 // "Sonnet" is the generic name of a third window, and only Claude's own
 assert.equal(catalog.windowLabel({ tertiary: "Sonnet" }, "tertiary", "claude"), "Sonnet")
 assert.equal(catalog.windowLabel({ tertiary: "Sonnet" }, "tertiary", "groqcloud"), "")
-assert.equal(catalog.slotTitle("groqcloud", "tertiary", 0,
-    catalog.windowLabel({ tertiary: "Sonnet" }, "tertiary", "groqcloud")), "Monthly")
+assert.equal(titleText(catalog.slotTitleState("groqcloud", "tertiary", 0,
+    catalog.windowLabel({ tertiary: "Sonnet" }, "tertiary", "groqcloud"))), "Monthly")
 assert.equal(catalog.windowLabel({ secondary: "Sonnet" }, "secondary", "groqcloud"), "Sonnet")
 // no labels (CLIs before 0.65), another slot's label, an empty or odd one
 assert.equal(catalog.windowLabel(undefined, "primary", "codex"), "")
@@ -222,7 +289,7 @@ assert.equal(catalog.windowLabel(null, "primary", "codex"), "")
 assert.equal(catalog.windowLabel({ primary: "Session" }, "secondary", "codex"), "")
 assert.equal(catalog.windowLabel({ secondary: "" }, "secondary", "mistral"), "")
 assert.equal(catalog.windowLabel({ primary: 5 }, "primary", "codex"), "")
-assert.equal(catalog.slotTitle("codex", "secondary", 10080, ""), "Weekly")
+assert.equal(titleText(catalog.slotTitleState("codex", "secondary", 10080, "")), "Weekly")
 
 // Usage bars: the brand color, the text color for brands that vanish on a
 // light or dark theme, and a muted color while showing data from before a
@@ -243,20 +310,20 @@ const resetNow = Date.parse("2026-11-26T12:00:00Z")
 const keyLimit = { usedPercent: 18, resetDescription: " $1.80 / $10.00 " }
 assert.equal(catalog.isDetailBacked("trustedrouter"), true)
 assert.equal(catalog.isDetailBacked("codex"), false)
-assert.equal(catalog.resetText(keyLimit, resetNow, true), "")
+assert.equal(resetText(keyLimit, resetNow, true), "")
 assert.equal(catalog.windowDetail(keyLimit, "trustedrouter"), "$1.80 / $10.00")
 const credit = { usedPercent: 40, resetDescription: "$6.00 of $10.00 left", resetsAt: "2026-11-27T15:00:00Z" }
-assert.equal(catalog.resetText(credit, resetNow, true), "Resets in 1d 3h")
+assert.equal(resetText(credit, resetNow, true), "Resets in 1d 3h")
 assert.equal(catalog.windowDetail(credit, "googledeveloper"), "$6.00 of $10.00 left")
 // Morse's key spend limit: spent / limit as the detail, its own reset date
 const spendLimit = { usedPercent: 18, resetDescription: "$1.80 / $10.00", resetsAt: "2026-11-27T15:00:00Z" }
 assert.equal(catalog.isDetailBacked("morse"), true)
-assert.equal(catalog.resetText(spendLimit, resetNow, true), "Resets in 1d 3h")
+assert.equal(resetText(spendLimit, resetNow, true), "Resets in 1d 3h")
 assert.equal(catalog.windowDetail(spendLimit, "morse"), "$1.80 / $10.00")
 // everywhere else the description stays the reset time it is
 const described = { usedPercent: 10, resetDescription: "tomorrow at 9:00" }
-assert.equal(catalog.resetText(described, resetNow), "Resets tomorrow at 9:00")
-assert.equal(catalog.resetText(described, resetNow, false), "Resets tomorrow at 9:00")
+assert.equal(resetText(described, resetNow), "Resets tomorrow at 9:00")
+assert.equal(resetText(described, resetNow, false), "Resets tomorrow at 9:00")
 assert.equal(catalog.windowDetail(described, "codex"), "")
 assert.equal(catalog.windowDetail({ usedPercent: 10 }, "trustedrouter"), "")
 assert.equal(catalog.windowDetail(null, "trustedrouter"), "")
@@ -401,25 +468,31 @@ assert.equal(catalog.panelWindow(Object.assign({}, monthly,
 }
 
 // The windows notifications watch: the card's windows with a reading.
-assert.deepEqual(plain(catalog.notificationWindows(scoped, "claude")), [
+assert.deepEqual(plain(notificationWindows(scoped, "claude")), [
     { key: "primary", label: "Session", remaining: 88, resetsAt: "" },
     { key: "secondary", label: "Weekly", remaining: 60, resetsAt: "" },
     { key: "extra:claude-weekly-scoped-fable", label: "Fable only", remaining: 12, resetsAt: "" },
 ])
-assert.deepEqual(plain(catalog.notificationWindows(
+assert.deepEqual(plain(notificationWindows(
     { primary: { usedPercent: 30, windowMinutes: 300, resetsAt: "2026-10-06T15:00:00Z" } }, "codex")),
     [{ key: "primary", label: "Session", remaining: 70, resetsAt: "2026-10-06T15:00:00Z" }])
 // Antigravity's quota summary replaces its family slots, as on the card
-assert.deepEqual(plain(catalog.notificationWindows(antigravity, "antigravity").map((w) => w.key)), [
+assert.deepEqual(plain(notificationWindows(antigravity, "antigravity").map((w) => w.key)), [
     "extra:antigravity-quota-summary-gemini-5h",
     "extra:antigravity-quota-summary-gemini-weekly",
     "extra:antigravity-quota-summary-3p-5h",
 ])
-assert.deepEqual(plain(catalog.notificationWindows(null, "codex")), [])
+assert.deepEqual(plain(notificationWindows(null, "codex")), [])
 // with the CLI's names for the windows
-assert.deepEqual(plain(catalog.notificationWindows(
+assert.deepEqual(plain(notificationWindows(
     { primary: { usedPercent: 30, windowMinutes: 1440 }, secondary: { usedPercent: 10, windowMinutes: 1440 } },
     "copilot", { primary: "Premium", secondary: "Chat" }).map((w) => w.label)), ["Premium", "Chat"])
+
+// A notification names its window like the card does.
+const watched = catalog.notificationWindows(scoped, "claude")
+assert.equal(text.notificationText({ kind: "low", label: watched[0].label, remaining: 5 }, {}), "Session: 5% left")
+assert.equal(text.notificationText({ kind: "reset", label: watched[2].label, remaining: 100 }, {}),
+    "Fable only was reset: 100% left")
 
 // The balance a panel label shows (#73) is the first one the card lists.
 assert.equal(catalog.panelBalance("replicate",
@@ -495,25 +568,25 @@ assert.equal(catalog.panelBalance("hyper", rows(["Balance", "1,250 HC"])), "1,25
 // answer or while the data is current.
 const staleNow = Date.parse("2026-11-26T12:00:00Z")
 const fifteenMinutes = 15 * 60 * 1000
-assert.equal(catalog.staleReason(undefined, fifteenMinutes, staleNow), "")
-assert.equal(catalog.staleReason({ loading: true }, fifteenMinutes, staleNow), "")
-assert.equal(catalog.staleReason({ fetchedAt: staleNow - 60000, entry: {} }, fifteenMinutes, staleNow), "")
-assert.equal(catalog.staleReason({ fetchedAt: staleNow - 60000, error: " Not logged in to Gemini. " },
+assert.equal(staleReasonText(undefined, fifteenMinutes, staleNow), "")
+assert.equal(staleReasonText({ loading: true }, fifteenMinutes, staleNow), "")
+assert.equal(staleReasonText({ fetchedAt: staleNow - 60000, entry: {} }, fifteenMinutes, staleNow), "")
+assert.equal(staleReasonText({ fetchedAt: staleNow - 60000, error: " Not logged in to Gemini. " },
     fifteenMinutes, staleNow), "Not logged in to Gemini.")
-assert.equal(catalog.staleReason({ fetchedAt: staleNow - 2 * 3600000, entry: {} }, fifteenMinutes, staleNow),
+assert.equal(staleReasonText({ fetchedAt: staleNow - 2 * 3600000, entry: {} }, fifteenMinutes, staleNow),
     "Updated 2h ago")
-assert.equal(catalog.staleReason({ fetchedAt: staleNow - 2 * 3600000, error: "Timed out querying the CodexBar CLI" },
+assert.equal(staleReasonText({ fetchedAt: staleNow - 2 * 3600000, error: "Timed out querying the CodexBar CLI" },
     fifteenMinutes, staleNow), "Timed out querying the CodexBar CLI")
-assert.equal(catalog.staleReason({ fetchedAt: staleNow - 60000, error: "" }, fifteenMinutes, staleNow), "")
+assert.equal(staleReasonText({ fetchedAt: staleNow - 60000, error: "" }, fifteenMinutes, staleNow), "")
 
 // Reset countdown (#30): the window behind the panel percentage
 const countdownNow = Date.parse("2026-09-30T12:00:00Z")
 const pickAt = (resetsAt) => ({ remaining: 60, window: { usedPercent: 40, resetsAt } })
-assert.equal(catalog.panelCountdown(pickAt("2026-09-30T15:50:00Z"), countdownNow), "3h 50m")
-assert.equal(catalog.panelCountdown(pickAt("2026-10-04T01:00:00Z"), countdownNow), "3d 13h")
-assert.equal(catalog.panelCountdown(pickAt("2026-09-30T11:00:00Z"), countdownNow), "")
-assert.equal(catalog.panelCountdown(pickAt("not a date"), countdownNow), "")
-assert.equal(catalog.panelCountdown({ remaining: 60, window: { usedPercent: 40 } }, countdownNow), "")
-assert.equal(catalog.panelCountdown(null, countdownNow), "")
+assert.equal(countdownText(pickAt("2026-09-30T15:50:00Z"), countdownNow), "3h 50m")
+assert.equal(countdownText(pickAt("2026-10-04T01:00:00Z"), countdownNow), "3d 13h")
+assert.equal(countdownText(pickAt("2026-09-30T11:00:00Z"), countdownNow), "")
+assert.equal(countdownText(pickAt("not a date"), countdownNow), "")
+assert.equal(countdownText({ remaining: 60, window: { usedPercent: 40 } }, countdownNow), "")
+assert.equal(countdownText(null, countdownNow), "")
 
 console.log("Catalog tests passed")

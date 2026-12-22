@@ -131,7 +131,7 @@ PlasmoidItem {
     switchWidth: Kirigami.Units.gridUnit * 19
     switchHeight: Kirigami.Units.gridUnit * 16
 
-    toolTipMainText: "CodexBar"
+    toolTipMainText: i18n("CodexBar")
     toolTipSubText: {
         rev
         var lines = []
@@ -144,17 +144,20 @@ PlasmoidItem {
                 var parts = []
                 var pw = Catalog.windowFor(u, p, 300)
                 var sw = Catalog.windowFor(u, p, 10080)
-                if (Catalog.windowUsageKnown(pw)) parts.push("Session " + (100 - Catalog.normalizedPercent(pw.usedPercent)) + "% left")
-                if (Catalog.windowUsageKnown(sw)) parts.push("Weekly " + (100 - Catalog.normalizedPercent(sw.usedPercent)) + "% left")
-                lines.push(m.name + " — " + (parts.length > 0 ? parts.join(" · ") : "no data"))
+                if (Catalog.windowUsageKnown(pw))
+                    parts.push(i18n("Session %1% left", 100 - Catalog.normalizedPercent(pw.usedPercent)))
+                if (Catalog.windowUsageKnown(sw))
+                    parts.push(i18n("Weekly %1% left", 100 - Catalog.normalizedPercent(sw.usedPercent)))
+                lines.push(i18n("%1 — %2", m.name,
+                                parts.length > 0 ? parts.join(i18n(" · ")) : i18n("no data")))
             } else if (d && d.loading) {
-                lines.push(m.name + " — refreshing…")
+                lines.push(i18n("%1 — refreshing…", m.name))
             } else {
-                lines.push(m.name + " — no data")
+                lines.push(i18n("%1 — no data", m.name))
             }
-            var reason = staleReason(p)
-            if (reason !== "")
-                lines.push("⚠ " + reason)
+            var reason = staleReasonState(p)
+            if (reason)
+                lines.push("⚠ " + staleReasonText(reason))
         }
         return lines.join("\n")
     }
@@ -340,6 +343,147 @@ PlasmoidItem {
         pendingClaudeList[cmd] = { adapterGen: claudeAdapterGen, listGen: listGen }
         updateClaudeAccountData({ loading: true })
         executable.connectSource(cmd)
+    }
+
+    function durationState(seconds) {
+        return Catalog.durationState(seconds)
+    }
+
+    // Reset times leave out the minutes next to whole days; pace lines keep
+    // them ("1d 5m"), as the CLI's do.
+    function durationText(seconds, keepMinutes) {
+        var d = durationState(seconds)
+        var dayUnit = i18nc("short duration unit", "d")
+        var hourUnit = i18nc("short duration unit", "h")
+        var minuteUnit = i18nc("short duration unit", "m")
+        if (d.days > 0) {
+            if (d.hours > 0)
+                return i18n("%1%2 %3%4", d.days, dayUnit, d.hours, hourUnit)
+            return keepMinutes === true && d.minutes > 0
+                ? i18n("%1%2 %3%4", d.days, dayUnit, d.minutes, minuteUnit)
+                : i18n("%1%2", d.days, dayUnit)
+        }
+        if (d.hours > 0)
+            return d.minutes > 0
+                ? i18n("%1%2 %3%4", d.hours, hourUnit, d.minutes, minuteUnit)
+                : i18n("%1%2", d.hours, hourUnit)
+        return i18n("%1%2", d.minutes, minuteUnit)
+    }
+
+    function updatedStateText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        if (state.kind === "justNow")
+            return i18n("Updated just now")
+        if (state.kind === "minutes")
+            return i18n("Updated %1 ago", state.value + i18nc("short duration unit", "m"))
+        if (state.kind === "hours")
+            return i18n("Updated %1 ago", state.value + i18nc("short duration unit", "h"))
+        return i18n("Updated %1 ago", state.value + i18nc("short duration unit", "d"))
+    }
+
+    function updatedText(isoDate) {
+        return updatedStateText(Catalog.updatedState(isoDate, nowMs))
+    }
+
+    function resetStateText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        if (state.kind === "now")
+            return i18n("Resets now")
+        if (state.kind === "duration")
+            return i18n("Resets in %1", durationText(state.seconds))
+        return state.prefixReset ? i18n("Resets %1", state.text) : state.text
+    }
+
+    function resetText(win, detailBacked) {
+        return resetStateText(Catalog.resetState(win, nowMs, detailBacked))
+    }
+
+    function paceLeftText(left) {
+        if (!left)
+            return ""
+        if (left.kind === "onPace")
+            return i18n("On pace")
+        if (left.kind === "aheadOfPace")
+            return i18n("Ahead of pace")
+        if (left.kind === "deficit")
+            return i18n("%1% in deficit", left.percent)
+        return i18n("%1% in reserve", left.percent)
+    }
+
+    function paceRightText(right) {
+        if (!right)
+            return ""
+        if (right.kind === "runsOutNow")
+            return i18n("Runs out now")
+        if (right.kind === "lastsUntilReset")
+            return i18n("Lasts until reset")
+        if (right.kind === "projectedEmptyIn")
+            return i18n("Projected empty in %1", durationText(right.seconds, true))
+        return i18n("Runs out in %1", durationText(right.seconds, true))
+    }
+
+    function paceText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        if (state.kind === "external")
+            return i18n("Pace: %1", state.text)
+        var left = paceLeftText(state.left)
+        var right = paceRightText(state.right)
+        if (state.headroom)
+            right += " · " + i18n("%1× headroom", state.headroom)
+        return right !== "" ? i18n("Pace: %1 · %2", left, right)
+                            : i18n("Pace: %1", left)
+    }
+
+    function windowLabelText(label) {
+        if (!label)
+            return ""
+        if (typeof label === "string")
+            return label
+        if (label.kind === "session")
+            return i18nc("rate window", "Session")
+        if (label.kind === "weekly")
+            return i18nc("rate window", "Weekly")
+        if (label.kind === "monthly")
+            return i18nc("rate window", "Monthly")
+        if (label.kind === "extra")
+            return i18n("Extra")
+        if (label.kind === "antigravityGemini")
+            return i18n("Gemini Models")
+        if (label.kind === "antigravityClaudeGpt")
+            return i18n("Claude and GPT")
+        return label.text || ""
+    }
+
+    function claudeStatusText(state) {
+        if (!state || state.kind === "none")
+            return ""
+        switch (state.kind) {
+        case "noUsageWindows":
+            return i18n("No usage windows reported.")
+        case "tokenExpiredAdapter":
+            return i18n("Token expired. Refresh it with the account adapter.")
+        case "tokenExpiredSwitch":
+            return i18n("Token expired. Switch to this account to refresh it.")
+        case "foreignCredentialAdapter":
+            return i18n("The stored credential belongs to another account. Repair it with the account adapter.")
+        case "foreignCredentialSwitch":
+            return i18n("The stored credential belongs to another account. Switch to this account to repair it.")
+        case "reloginRequired":
+            return i18n("The stored login is no longer valid. Re-login with the adapter to restore this account.")
+        case "apiKey":
+            return i18n("API-key account; subscription usage is unavailable.")
+        case "keychainUnavailable":
+            return i18n("The adapter could not read this account's Keychain entry.")
+        case "noCredentials":
+            return i18n("No stored credentials for this account slot.")
+        case "unavailable":
+            return i18n("Usage fetch failed.")
+        default:
+            return i18n("Unrecognized Claude account adapter status: %1", state.status)
+        }
     }
 
     function claudeAdapterErrorText(exitCode, parseError) {
@@ -948,9 +1092,9 @@ PlasmoidItem {
         if (event.kind === "failed")
             return i18n("Refresh failed: %1", event.error)
         if (event.kind === "low")
-            return i18n("%1: %2% left", event.label, event.remaining)
+            return i18n("%1: %2% left", windowLabelText(event.label), event.remaining)
         if (event.kind === "reset")
-            return i18n("%1 was reset: %2% left", event.label, event.remaining)
+            return i18n("%1 was reset: %2% left", windowLabelText(event.label), event.remaining)
         if (event.level === "none")
             return i18n("The service has recovered.")
         return row.statusText !== "" ? row.statusText : i18n("Service status: %1", event.level)
@@ -1012,11 +1156,19 @@ PlasmoidItem {
         return (nowMs - d.fetchedAt) > staleAfterMs()
     }
 
-    // Why p's numbers may be out of date (Catalog.staleReason): what the
-    // panel's warning emblem and the tooltip report, "" when nothing.
-    function staleReason(p) {
+    // Why p's numbers may be out of date (Catalog.staleReasonState): what the
+    // panel's warning emblem and the tooltip report, null when nothing.
+    function staleReasonState(p) {
         rev
-        return Catalog.staleReason(usageData[p], staleAfterMs(), nowMs)
+        return Catalog.staleReasonState(usageData[p], staleAfterMs(), nowMs)
+    }
+
+    function staleReasonText(reason) {
+        if (!reason)
+            return ""
+        return reason.kind === "external"
+            ? reason.text
+            : updatedStateText(reason.state)
     }
 
     P5Support.DataSource {

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_com.github.psimaker.codexbar 0.8.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 09:49+0300\n"
+"POT-Creation-Date: 2026-12-22 07:53+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -70,6 +70,16 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
+#: contents/ui/ClaudeAccountCard.qml:45 contents/ui/main.qml:446
+msgctxt "rate window"
+msgid "Session"
+msgstr ""
+
+#: contents/ui/ClaudeAccountCard.qml:47 contents/ui/main.qml:448
+msgctxt "rate window"
+msgid "Weekly"
+msgstr ""
+
 #: contents/ui/ClaudeAccountCard.qml:62
 msgid "Claude"
 msgstr ""
@@ -103,21 +113,21 @@ msgid "Last known usage — not current"
 msgstr ""
 
 #: contents/ui/ClaudeAccountCard.qml:196 contents/ui/OverviewPage.qml:117
-#: contents/ui/OverviewPage.qml:145 contents/ui/ProviderCard.qml:254
+#: contents/ui/OverviewPage.qml:145 contents/ui/ProviderCard.qml:255
 msgid "% used"
 msgstr ""
 
 #: contents/ui/ClaudeAccountCard.qml:197 contents/ui/OverviewPage.qml:118
-#: contents/ui/OverviewPage.qml:146 contents/ui/ProviderCard.qml:255
+#: contents/ui/OverviewPage.qml:146 contents/ui/ProviderCard.qml:256
 #: contents/ui/configGeneral.qml:235
 msgid "% left"
 msgstr ""
 
-#: contents/ui/ClaudeAccountCard.qml:247
+#: contents/ui/ClaudeAccountCard.qml:249
 msgid "Spend"
 msgstr ""
 
-#: contents/ui/ClaudeAccountCard.qml:263
+#: contents/ui/ClaudeAccountCard.qml:265
 msgid "%1 of %2"
 msgstr ""
 
@@ -218,15 +228,15 @@ msgid "Dismiss"
 msgstr ""
 
 #: contents/ui/FullView.qml:380 contents/ui/ProviderOverridesDialog.qml:140
-#: contents/ui/configGeneral.qml:40 contents/ui/main.qml:1149
+#: contents/ui/configGeneral.qml:40 contents/ui/main.qml:1301
 msgid "Refresh"
 msgstr ""
 
-#: contents/ui/FullView.qml:390 contents/ui/main.qml:1155
+#: contents/ui/FullView.qml:390 contents/ui/main.qml:1307
 msgid "Refreshing cost history…"
 msgstr ""
 
-#: contents/ui/FullView.qml:391 contents/ui/main.qml:1156
+#: contents/ui/FullView.qml:391 contents/ui/main.qml:1308
 msgid "Refresh cost history"
 msgstr ""
 
@@ -254,7 +264,7 @@ msgstr ""
 msgid "refreshing…"
 msgstr ""
 
-#: contents/ui/OverviewPage.qml:84
+#: contents/ui/OverviewPage.qml:84 contents/ui/main.qml:152
 msgid "no data"
 msgstr ""
 
@@ -267,51 +277,51 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:153
+#: contents/ui/ProviderCard.qml:154
 msgid "Quota"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:153 contents/ui/ProviderCard.qml:459
+#: contents/ui/ProviderCard.qml:154 contents/ui/ProviderCard.qml:461
 msgid "Cost"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:205
+#: contents/ui/ProviderCard.qml:206
 msgid "Refreshing…"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:314
+#: contents/ui/ProviderCard.qml:316
 msgid "%1: %2"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:404
+#: contents/ui/ProviderCard.qml:406
 msgid "Credits"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:412
+#: contents/ui/ProviderCard.qml:414
 msgid "Credits: %1 left"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:421
+#: contents/ui/ProviderCard.qml:423
 msgid "Limit Reset Credits: %1 available"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:435
+#: contents/ui/ProviderCard.qml:437
 msgid "Next reset credit expires in %1"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:436
+#: contents/ui/ProviderCard.qml:438
 msgid "Next reset credit expired"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:470
+#: contents/ui/ProviderCard.qml:472
 msgid "Today: %1 · %2 tokens"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:480
+#: contents/ui/ProviderCard.qml:482
 msgid "Last 30 days: %1 · %2 tokens"
 msgstr ""
 
-#: contents/ui/ProviderCard.qml:520
+#: contents/ui/ProviderCard.qml:522
 msgid "Account: %1"
 msgstr ""
 
@@ -751,71 +761,253 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-#: contents/ui/main.qml:508
+#: contents/ui/main.qml:134
+msgid "CodexBar"
+msgstr ""
+
+#: contents/ui/main.qml:148
+#, javascript-format
+msgid "Session %1% left"
+msgstr ""
+
+#: contents/ui/main.qml:150
+#, javascript-format
+msgid "Weekly %1% left"
+msgstr ""
+
+#: contents/ui/main.qml:152
+msgid " · "
+msgstr ""
+
+#: contents/ui/main.qml:151
+msgid "%1 — %2"
+msgstr ""
+
+#: contents/ui/main.qml:154
+msgid "%1 — refreshing…"
+msgstr ""
+
+#: contents/ui/main.qml:156
+msgid "%1 — no data"
+msgstr ""
+
+#: contents/ui/main.qml:356 contents/ui/main.qml:382
+msgctxt "short duration unit"
+msgid "d"
+msgstr ""
+
+#: contents/ui/main.qml:357 contents/ui/main.qml:381
+msgctxt "short duration unit"
+msgid "h"
+msgstr ""
+
+#: contents/ui/main.qml:358 contents/ui/main.qml:379
+msgctxt "short duration unit"
+msgid "m"
+msgstr ""
+
+#: contents/ui/main.qml:361 contents/ui/main.qml:363 contents/ui/main.qml:368
+#, javascript-format
+msgid "%1%2 %3%4"
+msgstr ""
+
+#: contents/ui/main.qml:364 contents/ui/main.qml:369 contents/ui/main.qml:370
+#, javascript-format
+msgid "%1%2"
+msgstr ""
+
+#: contents/ui/main.qml:377
+msgid "Updated just now"
+msgstr ""
+
+#: contents/ui/main.qml:379 contents/ui/main.qml:381 contents/ui/main.qml:382
+msgid "Updated %1 ago"
+msgstr ""
+
+#: contents/ui/main.qml:393
+msgid "Resets now"
+msgstr ""
+
+#: contents/ui/main.qml:395
+msgid "Resets in %1"
+msgstr ""
+
+#: contents/ui/main.qml:396
+msgid "Resets %1"
+msgstr ""
+
+#: contents/ui/main.qml:407
+msgid "On pace"
+msgstr ""
+
+#: contents/ui/main.qml:409
+msgid "Ahead of pace"
+msgstr ""
+
+#: contents/ui/main.qml:411
+#, javascript-format
+msgid "%1% in deficit"
+msgstr ""
+
+#: contents/ui/main.qml:412
+#, javascript-format
+msgid "%1% in reserve"
+msgstr ""
+
+#: contents/ui/main.qml:419
+msgid "Runs out now"
+msgstr ""
+
+#: contents/ui/main.qml:421
+msgid "Lasts until reset"
+msgstr ""
+
+#: contents/ui/main.qml:423
+msgid "Projected empty in %1"
+msgstr ""
+
+#: contents/ui/main.qml:424
+msgid "Runs out in %1"
+msgstr ""
+
+#: contents/ui/main.qml:431 contents/ui/main.qml:437
+msgid "Pace: %1"
+msgstr ""
+
+#: contents/ui/main.qml:435
+msgid "%1× headroom"
+msgstr ""
+
+#: contents/ui/main.qml:436
+msgid "Pace: %1 · %2"
+msgstr ""
+
+#: contents/ui/main.qml:450
+msgctxt "rate window"
+msgid "Monthly"
+msgstr ""
+
+#: contents/ui/main.qml:452
+msgid "Extra"
+msgstr ""
+
+#: contents/ui/main.qml:454
+msgid "Gemini Models"
+msgstr ""
+
+#: contents/ui/main.qml:456
+msgid "Claude and GPT"
+msgstr ""
+
+#: contents/ui/main.qml:465
+msgid "No usage windows reported."
+msgstr ""
+
+#: contents/ui/main.qml:467
+msgid "Token expired. Refresh it with the account adapter."
+msgstr ""
+
+#: contents/ui/main.qml:469
+msgid "Token expired. Switch to this account to refresh it."
+msgstr ""
+
+#: contents/ui/main.qml:471
+msgid "The stored credential belongs to another account. Repair it with the account adapter."
+msgstr ""
+
+#: contents/ui/main.qml:473
+msgid "The stored credential belongs to another account. Switch to this account to repair it."
+msgstr ""
+
+#: contents/ui/main.qml:475
+msgid "The stored login is no longer valid. Re-login with the adapter to restore this account."
+msgstr ""
+
+#: contents/ui/main.qml:477
+msgid "API-key account; subscription usage is unavailable."
+msgstr ""
+
+#: contents/ui/main.qml:479
+msgid "The adapter could not read this account's Keychain entry."
+msgstr ""
+
+#: contents/ui/main.qml:481
+msgid "No stored credentials for this account slot."
+msgstr ""
+
+#: contents/ui/main.qml:483
+msgid "Usage fetch failed."
+msgstr ""
+
+#: contents/ui/main.qml:485
+msgid "Unrecognized Claude account adapter status: %1"
+msgstr ""
+
+#: contents/ui/main.qml:652
 msgid "the CodexBar CLI timed out"
 msgstr ""
 
-#: contents/ui/main.qml:510
+#: contents/ui/main.qml:654
 msgid "the CodexBar CLI was not found"
 msgstr ""
 
-#: contents/ui/main.qml:512
+#: contents/ui/main.qml:656
 msgid "the CodexBar CLI crashed"
 msgstr ""
 
-#: contents/ui/main.qml:513
+#: contents/ui/main.qml:657
 msgid "the CodexBar CLI failed (exit %1)"
 msgstr ""
 
-#: contents/ui/main.qml:641
+#: contents/ui/main.qml:785
 msgid "Timed out querying the CodexBar CLI"
 msgstr ""
 
-#: contents/ui/main.qml:646 contents/ui/main.qml:665
+#: contents/ui/main.qml:790 contents/ui/main.qml:809
 msgid "%1 needs CodexBar CLI %2 or newer (installed: %3)"
 msgstr ""
 
-#: contents/ui/main.qml:649
+#: contents/ui/main.qml:793
 msgid "CodexBar CLI crashed while fetching %1 — automatic refreshes skip it until you refresh manually"
 msgstr ""
 
-#: contents/ui/main.qml:651
+#: contents/ui/main.qml:795
 msgid "CodexBar CLI not found — set the path in the settings"
 msgstr ""
 
-#: contents/ui/main.qml:653
+#: contents/ui/main.qml:797
 msgid "Unexpected CodexBar CLI output (JSON parse failed)"
 msgstr ""
 
-#: contents/ui/main.qml:655
+#: contents/ui/main.qml:799
 msgid "No usage data available"
 msgstr ""
 
-#: contents/ui/main.qml:656
+#: contents/ui/main.qml:800
 msgid "No usage data — check CodexBar login/configuration (exit %1)"
 msgstr ""
 
-#: contents/ui/main.qml:667
+#: contents/ui/main.qml:811
 msgid "%1 is not supported by the installed CodexBar CLI"
 msgstr ""
 
-#: contents/ui/main.qml:949
+#: contents/ui/main.qml:1093
 msgid "Refresh failed: %1"
 msgstr ""
 
-#: contents/ui/main.qml:951
+#: contents/ui/main.qml:1095
 msgid "%1: %2% left"
 msgstr ""
 
-#: contents/ui/main.qml:953
+#: contents/ui/main.qml:1097
 msgid "%1 was reset: %2% left"
 msgstr ""
 
-#: contents/ui/main.qml:955
+#: contents/ui/main.qml:1099
 msgid "The service has recovered."
 msgstr ""
 
-#: contents/ui/main.qml:956
+#: contents/ui/main.qml:1100
 msgid "Service status: %1"
 msgstr ""
 

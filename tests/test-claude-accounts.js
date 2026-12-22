@@ -4,6 +4,7 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 const vm = require("node:vm")
+const qmlText = require("./qml-text.js")
 
 const source = fs.readFileSync(
     path.join(__dirname, "..", "contents", "ui", "code", "claudeAccounts.js"),
@@ -30,6 +31,12 @@ function accounts(payload) {
 
 function row(fields) {
     return Object.assign({ active: false, usageStatus: "ok" }, fields)
+}
+
+// main.qml's own wording of an adapter status
+const text = qmlText(["claudeStatusText"], {})
+function statusText(account) {
+    return text.claudeStatusText(lib.statusState(account))
 }
 
 // A read-only adapter: supportsAccountSwitching false, aliases for a shared
@@ -66,11 +73,11 @@ function row(fields) {
     assert.equal(second.fiveHour.usedPercent, 100)
     assert.equal(second.sevenDay.usedPercent, 71)
     assert.equal(second.usageMeasuredAt, Date.parse("2026-11-27T11:30:00Z"))
-    assert.equal(lib.statusError(second), "Usage fetch failed.")
+    assert.equal(statusText(second), "Usage fetch failed.")
 
     // no account offers a switch, and the hints do not point to one
     assert.equal(parsed.value.accounts.some(a => lib.canActivate(a)), false)
-    assert.equal(lib.statusError(third), "Token expired. Refresh it with the account adapter.")
+    assert.equal(statusText(third), "Token expired. Refresh it with the account adapter.")
 }
 
 // supportsAccountSwitching: absent means true; anything but a boolean is
@@ -82,7 +89,7 @@ function row(fields) {
     })
     assert.equal(parsed.value.supportsAccountSwitching, true)
     assert.equal(lib.canActivate(parsed.value.accounts[1]), true)
-    assert.equal(lib.statusError(parsed.value.accounts[1]), "Token expired. Switch to this account to refresh it.")
+    assert.equal(statusText(parsed.value.accounts[1]), "Token expired. Switch to this account to refresh it.")
     for (const value of [null, 0, 1, "false", [], {}]) {
         const bad = list({ schemaVersion: 1, activeAccountNumber: null, supportsAccountSwitching: value, accounts: [] })
         assert.equal(bad.ok, false, JSON.stringify(value))
@@ -152,7 +159,7 @@ assert.deepEqual(labels([row({ number: 1, email: "shared@example.com", organizat
     assert.equal(a.sevenDay.usedPercent, 12)
     assert.equal(a.sevenDay.resetsAt, null)
     assert.equal(b.fiveHour, null)
-    assert.equal(lib.statusError(b), "No usage windows reported.")
+    assert.equal(statusText(b), "No usage windows reported.")
 }
 
 // unknown fields anywhere are ignored

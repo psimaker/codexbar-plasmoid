@@ -43,8 +43,9 @@ ColumnLayout {
                 continue
             var minutes = Catalog.effectiveWindowMinutes(w, providerId, slot)
             out.push({
-                title: Catalog.slotTitle(providerId, slot, minutes,
-                                         Catalog.windowLabel(entry.rateWindowLabels, slot, providerId)),
+                title: plasmoidRoot.windowLabelText(
+                    Catalog.slotTitleState(providerId, slot, minutes,
+                        Catalog.windowLabel(entry.rateWindowLabels, slot, providerId))),
                 win: w,
                 minutes: minutes,
                 pace: Catalog.slotPace(entry, slot)
@@ -65,7 +66,7 @@ ColumnLayout {
                 var w = Catalog.namedWindow(ew)
                 if (w)
                     out.push({
-                        title: ew.title || "Extra",
+                        title: plasmoidRoot.windowLabelText(Catalog.extraTitleState(ew.title)),
                         win: w,
                         minutes: Catalog.effectiveWindowMinutes(w, providerId, "extra"),
                         pace: null
@@ -208,7 +209,7 @@ ColumnLayout {
             if (card.d && card.d.error && card.d.error.length > 0)
                 return card.d.error
             if (card.usage && card.usage.updatedAt)
-                return Catalog.updatedText(card.usage.updatedAt, plasmoidRoot.nowMs)
+                return plasmoidRoot.updatedText(card.usage.updatedAt)
             return ""
         }
         color: card.d && card.d.error && card.d.error.length > 0 && !(card.d && card.d.loading)
@@ -260,8 +261,8 @@ ColumnLayout {
                 Item { Layout.fillWidth: true }
 
                 PlasmaComponents3.Label {
-                    text: Catalog.resetText(section.modelData.win, plasmoidRoot.nowMs,
-                                            Catalog.isDetailBacked(card.providerId))
+                    text: plasmoidRoot.resetText(section.modelData.win,
+                                                 Catalog.isDetailBacked(card.providerId))
                     opacity: 0.6
                     font: Kirigami.Theme.smallFont
                 }
@@ -279,8 +280,9 @@ ColumnLayout {
 
             TruncatedLabel {
                 visible: text !== ""
-                text: Catalog.paceLine(section.modelData.pace, section.modelData.win,
-                                       section.modelData.minutes, plasmoidRoot.nowMs, providerId)
+                text: plasmoidRoot.paceText(
+                    Catalog.paceState(section.modelData.pace, section.modelData.win,
+                                      section.modelData.minutes, plasmoidRoot.nowMs, providerId))
                 opacity: 0.55
                 font: Kirigami.Theme.smallFont
                 Layout.fillWidth: true
@@ -432,7 +434,7 @@ ColumnLayout {
                     return ""
                 var s = Math.floor((t - plasmoidRoot.nowMs) / 1000)
                 return s > 0
-                    ? i18n("Next reset credit expires in %1", Catalog.duration(s))
+                    ? i18n("Next reset credit expires in %1", plasmoidRoot.durationText(s))
                     : i18n("Next reset credit expired")
             }
             opacity: 0.55

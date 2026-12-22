@@ -486,18 +486,22 @@ function parseSwitch(text, requestedSlot) {
     }
 }
 
-// The adapter's pace verdict, phrased in the vocabulary the CLI-backed cards
-// already use. There is no exhaustion estimate here on purpose; see parsePace.
-function paceText(win) {
+// The adapter's pace verdict as semantic data for the QML presentation layer.
+// There is no exhaustion estimate here on purpose; see parsePace.
+function paceState(win) {
     if (!win || typeof win.expectedPct !== "number")
-        return ""
+        return { kind: "none" }
     var delta = win.usedPercent - win.expectedPct
     var magnitude = Math.round(Math.abs(delta))
     if (win.aheadOfPace === true)
-        return magnitude > 0 ? "Pace: " + magnitude + "% in deficit" : "Pace: Ahead of pace"
+        return magnitude > 0
+            ? { kind: "local", left: { kind: "deficit", percent: magnitude }, right: null }
+            : { kind: "local", left: { kind: "aheadOfPace" }, right: null }
     if (magnitude === 0 || Math.abs(delta) <= 2)
-        return "Pace: On pace"
-    return "Pace: " + magnitude + "% " + (delta > 0 ? "in deficit" : "in reserve")
+        return { kind: "local", left: { kind: "onPace" }, right: null }
+    return { kind: "local",
+             left: { kind: delta > 0 ? "deficit" : "reserve", percent: magnitude },
+             right: null }
 }
 
 // Statuses an explicit switch can act on. "unavailable" only means the usage
@@ -533,35 +537,35 @@ function organizationTag(account) {
     return account.isOrganization ? "Organization" : "Personal"
 }
 
-function statusError(account) {
+function statusState(account) {
     if (!account)
-        return ""
+        return { kind: "none" }
     switch (account.usageStatus) {
     case "ok":
         return account.fiveHour || account.sevenDay || account.spend
             || (account.scoped && account.scoped.length > 0)
-            ? "" : "No usage windows reported."
+            ? { kind: "none" } : { kind: "noUsageWindows" }
     // Without switching support the widget cannot do the repair, so point to
     // the adapter instead of to a switch the card does not offer.
     case "token_expired":
         return account.switchingSupported === false
-            ? "Token expired. Refresh it with the account adapter."
-            : "Token expired. Switch to this account to refresh it."
+            ? { kind: "tokenExpiredAdapter" }
+            : { kind: "tokenExpiredSwitch" }
     case "foreign_credential":
         return account.switchingSupported === false
-            ? "The stored credential belongs to another account. Repair it with the account adapter."
-            : "The stored credential belongs to another account. Switch to this account to repair it."
+            ? { kind: "foreignCredentialAdapter" }
+            : { kind: "foreignCredentialSwitch" }
     case "relogin_required":
-        return "The stored login is no longer valid. Re-login with the adapter to restore this account."
+        return { kind: "reloginRequired" }
     case "api_key":
-        return "API-key account; subscription usage is unavailable."
+        return { kind: "apiKey" }
     case "keychain_unavailable":
-        return "The adapter could not read this account's Keychain entry."
+        return { kind: "keychainUnavailable" }
     case "no_credentials":
-        return "No stored credentials for this account slot."
+        return { kind: "noCredentials" }
     case "unavailable":
-        return "Usage fetch failed."
+        return { kind: "unavailable" }
     default:
-        return "Unrecognized Claude account adapter status: " + account.usageStatus
+        return { kind: "unknown", status: account.usageStatus }
     }
 }
