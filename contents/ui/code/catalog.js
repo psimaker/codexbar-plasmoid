@@ -552,23 +552,42 @@ function namedWindow(ew) {
     return Object.assign({}, w, { usageKnown: false })
 }
 
-// Named extra rate windows reported by a provider, as [{ id, title }]
-// (deduplicated by id).
-function extraWindowOptions(usage) {
-    var extras = usage && Array.isArray(usage.extraRateWindows) ? usage.extraRateWindows : []
+// The usable { id, title } entries of a list, trimmed, one per id.
+function windowOptions(list) {
     var out = []
     var seen = {}
-    for (var i = 0; i < extras.length; i++) {
-        var ew = extras[i]
-        if (!ew || typeof ew.id !== "string" || typeof ew.title !== "string")
+    for (var i = 0; i < list.length; i++) {
+        var item = list[i]
+        if (!item || typeof item.id !== "string" || typeof item.title !== "string")
             continue
-        var id = ew.id.trim()
-        var title = ew.title.trim()
+        var id = item.id.trim()
+        var title = item.title.trim()
         if (id === "" || title === "" || seen[id])
             continue
         seen[id] = true
         out.push({ id: id, title: title })
     }
+    return out
+}
+
+// The named extra rate windows a provider reports a value for, as
+// [{ id, title }]. Like CodexBar's layout editor it leaves out windows of
+// unknown usage and synthetic placeholders, which could only show "–".
+function extraWindowOptions(usage) {
+    var extras = usage && Array.isArray(usage.extraRateWindows) ? usage.extraRateWindows : []
+    return windowOptions(extras.filter(function (ew) {
+        return remainingPick(namedWindow(ew)) !== null
+    }))
+}
+
+// What the percentage window picker offers besides the automatic choices:
+// the reported windows, plus a saved one the provider does not report right
+// now, named after its id as CodexBar does for Antigravity ("gemini weekly").
+function pinnableWindows(reported, savedSource) {
+    var out = windowOptions(Array.isArray(reported) ? reported : [])
+    var saved = typeof savedSource === "string" ? savedSource.trim() : ""
+    if (isNamedWindowSource(saved) && !out.some(function (w) { return w.id === saved }))
+        out.push({ id: saved, title: saved.replace(ANTIGRAVITY_SUMMARY_PREFIX, "").replace(/-/g, " ") })
     return out
 }
 
@@ -586,25 +605,9 @@ function parseDiscoveredWindows(rawJson) {
         return map
     var ids = Object.keys(decoded)
     for (var i = 0; i < ids.length; i++) {
-        var id = ids[i]
-        var list = decoded[id]
-        if (typeof id !== "string" || id === "" || !Array.isArray(list))
-            continue
-        var items = []
-        var seen = {}
-        for (var j = 0; j < list.length; j++) {
-            var item = list[j]
-            if (!item || typeof item.id !== "string" || typeof item.title !== "string")
-                continue
-            var itemId = item.id.trim()
-            var itemTitle = item.title.trim()
-            if (itemId === "" || itemTitle === "" || seen[itemId])
-                continue
-            seen[itemId] = true
-            items.push({ id: itemId, title: itemTitle })
-        }
-        if (items.length > 0)
-            map[id] = items
+        var items = Array.isArray(decoded[ids[i]]) ? windowOptions(decoded[ids[i]]) : []
+        if (ids[i] !== "" && items.length > 0)
+            map[ids[i]] = items
     }
     return map
 }

@@ -338,24 +338,30 @@ assert.equal(
     catalog.panelWindow(antigravityMixed, "antigravity", "antigravity-quota-summary-placeholder"),
     null
 )
-// discovered extra windows persistence for the settings dialog
+// The windows the settings dialog offers are kept in discoveredWindows. Those
+// without a value are left out: they could only show "–".
 assert.deepEqual(plain(catalog.extraWindowOptions(scoped)), [
     { id: "claude-weekly-scoped-fable", title: "Fable only" },
-    { id: "unknown", title: "Unknown" },
-    { id: "placeholder", title: "Placeholder" },
 ])
 let discovered = catalog.mergeDiscoveredWindows("not json", "antigravity", antigravityMixed)
 assert.deepEqual(plain(catalog.discoveredWindowsFor(discovered, "antigravity")), [
     { id: "antigravity-quota-summary-gemini-5h", title: "Gemini 5-hour" },
     { id: "antigravity-quota-summary-gemini-weekly", title: "Gemini weekly" },
     { id: "antigravity-quota-summary-3p-weekly", title: "Claude/GPT weekly" },
-    { id: "antigravity-quota-summary-unknown", title: "Unknown" },
-    { id: "antigravity-quota-summary-placeholder", title: "Placeholder" },
 ])
 discovered = catalog.mergeDiscoveredWindows(discovered, "codex", { primary: { usedPercent: 10 } },
     ["antigravity", "codex"])
 assert.deepEqual(plain(catalog.discoveredWindowsFor(discovered, "codex")), [])
-assert.equal(catalog.discoveredWindowsFor(discovered, "antigravity").length, 5)
+assert.equal(catalog.discoveredWindowsFor(discovered, "antigravity").length, 3)
+// The picker offers them, plus a saved window that is not reported right now,
+// named after its id.
+const reported = catalog.discoveredWindowsFor(discovered, "antigravity")
+for (const saved of [undefined, "", "weekly", "antigravity-quota-summary-gemini-weekly"])
+    assert.deepEqual(plain(catalog.pinnableWindows(reported, saved)), plain(reported))
+assert.deepEqual(plain(catalog.pinnableWindows([], " antigravity-quota-summary-gemini-weekly ")),
+    [{ id: "antigravity-quota-summary-gemini-weekly", title: "gemini weekly" }])
+assert.deepEqual(plain(catalog.pinnableWindows(null, "claude-weekly-scoped-fable")),
+    [{ id: "claude-weekly-scoped-fable", title: "claude weekly scoped fable" }])
 // writing prunes providers that are no longer enabled
 discovered = catalog.mergeDiscoveredWindows(discovered, "codex", { primary: { usedPercent: 10 } },
     ["codex"])

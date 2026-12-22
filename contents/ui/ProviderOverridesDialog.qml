@@ -180,32 +180,9 @@ QQC2.Dialog {
         return i18n("Show")
     }
 
-    // Named extra quota windows for the active provider, plus a saved id that
-    // is no longer reported so the picker can still show it.
     function percentWindowOptions() {
-        var list = Array.isArray(dialog.availableWindows) ? dialog.availableWindows : []
-        var out = []
-        var seen = {}
-        for (var i = 0; i < list.length; i++) {
-            var item = list[i]
-            if (!item || typeof item.id !== "string" || typeof item.title !== "string")
-                continue
-            var id = item.id.trim()
-            var title = item.title.trim()
-            if (id === "" || title === "" || seen[id])
-                continue
-            seen[id] = true
-            out.push({ id: id, title: title })
-        }
-        var saved = ProviderOverrides.settingsFor(dialog.overrides, dialog.providerId).panelPercentSource
-        if (typeof saved === "string") {
-            var wanted = saved.trim()
-            if (wanted !== "" && !ProviderOverrides.isStandardPercentSource(wanted) && !seen[wanted]) {
-                seen[wanted] = true
-                out.push({ id: wanted, title: wanted })
-            }
-        }
-        return out
+        return Catalog.pinnableWindows(dialog.availableWindows,
+            ProviderOverrides.settingsFor(dialog.overrides, dialog.providerId).panelPercentSource)
     }
 
     function optionValues(key) {
@@ -358,14 +335,13 @@ QQC2.Dialog {
             return Catalog.amountText(dialog.previewSampleBalance, "USD")
         var source = ProviderOverrides.effectivePercentSource(
             raw, dialog.providerId, dialog.globals.panelPercentSource)
+        // A pinned window the provider does not report has no value to show.
+        if (Catalog.isNamedWindowSource(source)
+                && !dialog.availableWindows.some(function (w) { return w.id === source }))
+            return "–"
         var v = source === "weekly" ? dialog.previewSampleWeekly
             : source === "lowest" ? Math.min(dialog.previewSampleSession, dialog.previewSampleWeekly)
-            : source === "session" ? dialog.previewSampleSession
-            : null
-        // A named window has no value in the sample preview; it would show
-        // "–" until the provider reports that window.
-        if (v === null)
-            return "–"
+            : dialog.previewSampleSession
         if (ProviderOverrides.effectivePercentStyle(raw, dialog.providerId, dialog.globals.percentStyle) === "used")
             v = 100 - v
         if (ProviderOverrides.effectiveShowResetCountdown(raw, dialog.providerId, dialog.globals.showResetCountdown))
@@ -438,6 +414,9 @@ QQC2.Dialog {
                             QQC2.ComboBox {
                                 visible: settingDef !== null && settingDef.control === "enum"
                                 enabled: customBox.checked && dialog.requiresMet(settingKey)
+                                // The list is as wide as the box; leave room
+                                // for titles such as "Claude/GPT weekly".
+                                Layout.minimumWidth: Kirigami.Units.gridUnit * 10
                                 model: dialog.optionLabels(settingKey)
                                 currentIndex: Math.max(0, dialog.optionValues(settingKey).indexOf(dialog.rowValue(settingKey)))
                                 onActivated: dialog.setRowValue(settingKey, dialog.optionValues(settingKey)[currentIndex])

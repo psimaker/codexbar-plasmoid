@@ -130,6 +130,12 @@ expect_extent panel-logos height 16 40 640x88+0+0
 render panel-override "$(package override "$three" showPercentInPanel=true \
     'providerOverrides={"claude":{"panelDisplayMode":"logos"}}')" 640x140 "${panel[@]}"
 expect_extent panel-override height 16 40 640x88+0+0
+# A pinned window (#92): Antigravity shows Gemini's weekly quota (35%) instead
+# of its session, Claude "–" for a window it does not report.
+render panel-pinned "$(package pinned "$three" showPercentInPanel=true \
+    'providerOverrides={"antigravity":{"panelPercentSource":"antigravity-quota-summary-gemini-weekly"},"claude":{"panelPercentSource":"gone"}}')" \
+    640x140 "${panel[@]}"
+expect_extent panel-pinned height 16 40 640x88+0+0
 render panel-countdown "$(package countdown "$three" panelDisplayMode=logos showPercentInPanel=true \
     showResetCountdown=true)" 640x140 "${panel[@]}"
 expect_extent panel-countdown height 16 40 640x88+0+0
